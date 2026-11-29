@@ -1,6 +1,10 @@
 # EDITOR раньше жил в universal-переменных fish; теперь — здесь.
 set -gx EDITOR /usr/bin/nvim
 
+# Браузер для CLI (man -H, gh, cargo doc --open, python -m webbrowser).
+# Системное умолчание XDG задаёт mimeapps.list (~/.config/mimeapps.list).
+set -gx BROWSER firefox
+
 # Key bindings: содержимое бывшего conf.d/fish_frozen_key_bindings.fish.
 set -g fish_key_bindings fish_vi_key_bindings
 set -e -U fish_key_bindings 2>/dev/null

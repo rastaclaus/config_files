@@ -24,6 +24,7 @@ sway/ niri/ ironbar/ waybar/ wayland/          # Wayland-сессия (проф�
 theme/dark/ theme/light/                       # палитры gruvbox
 darkman/theme                                  # единственный хук darkman
 .tmux.conf .ruff.toml                          # общее для всех хостов
+mimeapps.list                                  # XDG-умолчания (docs/mime.md)
 vpn/                                           # несекретный скелет VPN
 docs/                                          # разборы подсистем
 hosts/                                         # per-host оверрайды
@@ -141,6 +142,24 @@ wlroots-композиторы), в обоих `Settings=darkman` и `Inhibit=no
 только в `sway/config`. Обёртки в `applications/`: `chromium-wayland` добавляет
 Ozone/Wayland-флаги, `chromium-proxy` — ещё `socks5://localhost:2080` и отдельный
 профиль.
+
+## Приложения по умолчанию
+
+Выбор «чем открывать» живёт в `mimeapps.list` и линкуется в
+`~/.config/mimeapps.list`; подробности и команды проверки —
+[docs/mime.md](docs/mime.md).
+
+| что | чем |
+|---|---|
+| ссылки, `text/html` | firefox (для CLI ещё `BROWSER=firefox`) |
+| каталоги, архивы | Nautilus (в niri встроенного файлового менеджера нет) |
+| текст и код | Neovim в kitty — обёртка `applications/org.neovim.nvim.desktop` |
+| PDF, EPUB, DjVu, PS | zathura (`pdf-mupdf`, `djvu`, `ps`) |
+| изображения | imv (Wayland; eog ставится вместо него одной строкой) |
+
+Пакетный `org.neovim.nvim.desktop` объявлен с `Terminal=true`: GLib ищет
+терминал по умолчанию, которого в сессии niri нет, и запуск из Nautilus/rofi
+падал. Обёртка перекрывает системный `.desktop` и вызывает `kitty nvim %F`.
 
 ## GNOME Keyring
 
@@ -356,4 +375,5 @@ cp vpn/local.env.example vpn/local.env   # заполнить, chmod 600
 | [docs/theme.md](docs/theme.md) | state-каталог, хуки, Matty, обои, per-app поведение |
 | [docs/niri.md](docs/niri.md) | шпаргалка niri: модель окон, биндинги, визуал, диагностика |
 | [docs/nvim.md](docs/nvim.md) | git-ревью (gitsigns, review.nvim, fzf-lua, diffview) и автодополнение в редакторе |
+| [docs/mime.md](docs/mime.md) | XDG-умолчания: браузер, файловый менеджер, Neovim, zathura, imv |
 | [vpn/README.md](vpn/README.md) | скелет OpenVPN и его переменные |

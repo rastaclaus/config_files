@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Neovim
+Name[ru]=Neovim
+GenericName=Text Editor
+GenericName[ru]=Текстовый редактор
+Comment=Edit text and code in Neovim (kitty)
+Comment[ru]=Редактирование текста и кода в Neovim (kitty)
+Exec=kitty nvim %F
+TryExec=nvim
+Terminal=false
+Icon=nvim
+Categories=Utility;TextEditor;
+Keywords=Text;Editor;nvim;vim;
+StartupNotify=false
+MimeType=text/english;text/plain;text/markdown;text/x-rst;text/x-org;text/org;text/x-log;text/x-patch;text/x-tex;text/x-bibtex;text/css;text/javascript;text/x-python;text/x-python2;text/x-python3;text/rust;text/x-rust;text/x-go;text/x-lua;text/x-nix;text/x-kotlin;text/x-java;text/x-c;text/x-csrc;text/x-chdr;text/x-c++;text/x-c++src;text/x-c++hdr;text/x-pascal;text/x-tcl;text/x-moc;text/x-makefile;text/x-cmake;text/x-meson;text/x-gradle;text/x-dockerfile;text/x-dbus-service;text/x-emacs-lisp;text/x-common-lisp;text/x-elixir;text/x-erlang;text/x-haskell;text/x-ocaml;text/x-scala;text/x-csh;text/x-scss;text/x-sass;text/vnd.trolltech.linguist;application/typescript;text/x-json;application/json;application/xml;application/yaml;application/toml;application/sql;application/x-php;application/x-httpd-php;application/x-ruby;application/x-perl;application/x-awk;application/x-fishscript;text/x-shellscript;application/x-desktop;application/xslt+xml;application/xml-dtd;

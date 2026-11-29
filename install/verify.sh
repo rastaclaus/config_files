@@ -221,6 +221,37 @@ else
     ok "no dangling symlinks in merge dirs"
 fi
 
+# --------------------------------------------------- 2c. XDG-умолчания
+# mimeapps.list линкуется только в gui-профиле. Проверяем, что выбор доехал
+# до GIO: на headless проверять нечего.
+if [[ "$declared_profile" == "gui" ]]; then
+    if [[ -L "$HOME/.config/mimeapps.list" ]]; then
+        ok "mimeapps.list -> $(readlink "$HOME/.config/mimeapps.list")"
+    else
+        bad "~/.config/mimeapps.list is not a symlink"
+    fi
+    check_default() { # check_default <mime> <desktop>
+        local got
+        got="$(xdg-mime query default "$1" 2>/dev/null || true)"
+        [[ "$got" == "$2" ]] && ok "default $1 = $2" ||
+            bad "default $1 = '${got:-none}', expected $2"
+    }
+    check_default text/html firefox.desktop
+    check_default x-scheme-handler/https firefox.desktop
+    check_default inode/directory org.gnome.Nautilus.desktop
+    check_default text/plain org.neovim.nvim.desktop
+    check_default application/pdf org.pwmt.zathura-pdf-mupdf.desktop
+    check_default application/epub+zip org.pwmt.zathura-pdf-mupdf.desktop
+    check_default image/png imv.desktop
+    # Terminal=true на niri без xdg-terminal-exec не стартует, поэтому у
+    # Neovim своя обёртка (kitty nvim %F).
+    if [[ -e "$HOME/.local/share/applications/org.neovim.nvim.desktop" ]]; then
+        ok "Neovim desktop wrapper linked"
+    else
+        bad "missing ~/.local/share/applications/org.neovim.nvim.desktop"
+    fi
+fi
+
 # --------------------------------------------------------- 3. legacy-хуки
 legacy=""
 for p in "$HOME/.local/share/dark-mode.d" "$HOME/.local/share/light-mode.d"; do

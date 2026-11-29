@@ -31,6 +31,14 @@ chromium                     # браузер (обёртки Wayland/прокс
 firefox                      # браузер
 
 # --- офис / документы / медиа ---
+# Nautilus — обработчик inode/directory (GUI-файловый менеджер; в niri
+# встроенного нет, пакет и так приезжает зависимостью xdg-desktop-portal-gnome).
+nautilus                     # файловый менеджер (каталоги, архивы)
+zathura                      # просмотр PDF/EPUB/DjVu/PS
+zathura-pdf-mupdf            # бэкенд PDF/EPUB/XPS (mupdf)
+zathura-djvu                 # бэкенд DjVu
+zathura-ps                   # бэкенд PostScript/EPS
+imv                          # просмотр изображений (Wayland, клавиатура)
 libreoffice-fresh            # офисный пакет (Writer/Calc/Impress)
 libreoffice-fresh-ru         # русский интерфейс LibreOffice
 hunspell-ru                  # русский словарь орфографии (LibreOffice, браузеры)

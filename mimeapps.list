@@ -1,0 +1,164 @@
+# Default applications for MIME types and URL schemes (XDG mimeapps.list).
+#
+# Держим файл в репозитории и линкуем в ~/.config/mimeapps.list, чтобы выбор
+# «чем открывать» переезжал между машинами. Порядок поиска обработчика в GIO:
+# [Default Applications] здесь -> mimeinfo.cache приложений -> наследование
+# MIME-типов (text/x-python -> text/plain).
+#
+# Что куда:
+#   * ссылки/вёб          firefox
+#   * каталоги            Nautilus (GUI-файловый менеджер из зависимости
+#                         xdg-desktop-portal-gnome; в niri своего нет)
+#   * текст и код         org.neovim.nvim.desktop — обёртка из applications/,
+#                         запускает `kitty nvim` (системный .desktop с
+#                         Terminal=true на niri не стартует)
+#   * pdf / epub / djvu   zathura (+ zathura-pdf-mupdf, zathura-djvu)
+#   * изображения         imv (Wayland, без GNOME-зависимостей)
+#
+# Менять точечно: `xdg-mime default <app.desktop> <type>` перепишет этот файл,
+# поэтому правку лучше делать здесь и коммитить. Проверка:
+#   gio mime <type>                 # эффективный обработчик (с наследованием)
+#   xdg-settings get default-web-browser
+
+[Default Applications]
+# --- браузер ---
+text/html=firefox.desktop
+application/xhtml+xml=firefox.desktop
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+x-scheme-handler/about=firefox.desktop
+x-scheme-handler/unknown=firefox.desktop
+x-scheme-handler/chrome=firefox.desktop
+application/x-extension-htm=firefox.desktop
+application/x-extension-html=firefox.desktop
+application/x-extension-shtml=firefox.desktop
+application/x-extension-xhtml=firefox.desktop
+application/x-extension-xht=firefox.desktop
+
+# --- файловый менеджер ---
+inode/directory=org.gnome.Nautilus.desktop
+
+# --- текст и код (Neovim в kitty) ---
+text/english=org.neovim.nvim.desktop
+text/plain=org.neovim.nvim.desktop
+text/markdown=org.neovim.nvim.desktop
+text/x-rst=org.neovim.nvim.desktop
+text/x-org=org.neovim.nvim.desktop
+text/org=org.neovim.nvim.desktop
+text/x-log=org.neovim.nvim.desktop
+text/x-patch=org.neovim.nvim.desktop
+text/x-tex=org.neovim.nvim.desktop
+text/x-bibtex=org.neovim.nvim.desktop
+text/css=org.neovim.nvim.desktop
+text/javascript=org.neovim.nvim.desktop
+text/x-python=org.neovim.nvim.desktop
+text/x-python2=org.neovim.nvim.desktop
+text/x-python3=org.neovim.nvim.desktop
+text/rust=org.neovim.nvim.desktop
+text/x-rust=org.neovim.nvim.desktop
+text/x-go=org.neovim.nvim.desktop
+text/x-lua=org.neovim.nvim.desktop
+text/x-nix=org.neovim.nvim.desktop
+text/x-kotlin=org.neovim.nvim.desktop
+text/x-java=org.neovim.nvim.desktop
+text/x-c=org.neovim.nvim.desktop
+text/x-csrc=org.neovim.nvim.desktop
+text/x-chdr=org.neovim.nvim.desktop
+text/x-c++=org.neovim.nvim.desktop
+text/x-c++src=org.neovim.nvim.desktop
+text/x-c++hdr=org.neovim.nvim.desktop
+text/x-pascal=org.neovim.nvim.desktop
+text/x-tcl=org.neovim.nvim.desktop
+text/x-moc=org.neovim.nvim.desktop
+text/x-makefile=org.neovim.nvim.desktop
+text/x-cmake=org.neovim.nvim.desktop
+text/x-meson=org.neovim.nvim.desktop
+text/x-gradle=org.neovim.nvim.desktop
+text/x-dockerfile=org.neovim.nvim.desktop
+text/x-dbus-service=org.neovim.nvim.desktop
+text/x-emacs-lisp=org.neovim.nvim.desktop
+text/x-common-lisp=org.neovim.nvim.desktop
+text/x-elixir=org.neovim.nvim.desktop
+text/x-erlang=org.neovim.nvim.desktop
+text/x-haskell=org.neovim.nvim.desktop
+text/x-ocaml=org.neovim.nvim.desktop
+text/x-scala=org.neovim.nvim.desktop
+text/x-csh=org.neovim.nvim.desktop
+text/x-scss=org.neovim.nvim.desktop
+text/x-sass=org.neovim.nvim.desktop
+text/vnd.trolltech.linguist=org.neovim.nvim.desktop
+application/typescript=org.neovim.nvim.desktop
+text/x-json=org.neovim.nvim.desktop
+application/json=org.neovim.nvim.desktop
+application/xml=org.neovim.nvim.desktop
+application/yaml=org.neovim.nvim.desktop
+application/toml=org.neovim.nvim.desktop
+application/sql=org.neovim.nvim.desktop
+application/x-php=org.neovim.nvim.desktop
+application/x-httpd-php=org.neovim.nvim.desktop
+application/x-ruby=org.neovim.nvim.desktop
+application/x-perl=org.neovim.nvim.desktop
+application/x-awk=org.neovim.nvim.desktop
+application/x-fishscript=org.neovim.nvim.desktop
+text/x-shellscript=org.neovim.nvim.desktop
+application/x-desktop=org.neovim.nvim.desktop
+application/xslt+xml=org.neovim.nvim.desktop
+application/xml-dtd=org.neovim.nvim.desktop
+
+# --- pdf / epub / djvu / postscript (zathura) ---
+application/pdf=org.pwmt.zathura-pdf-mupdf.desktop
+application/epub+zip=org.pwmt.zathura-pdf-mupdf.desktop
+application/x-mobipocket-ebook=org.pwmt.zathura-pdf-mupdf.desktop
+application/x-fictionbook+xml=org.pwmt.zathura-pdf-mupdf.desktop
+application/oxps=org.pwmt.zathura-pdf-mupdf.desktop
+image/vnd.djvu=org.pwmt.zathura-djvu.desktop
+image/vnd.djvu+multipage=org.pwmt.zathura-djvu.desktop
+application/postscript=org.pwmt.zathura-ps.desktop
+application/eps=org.pwmt.zathura-ps.desktop
+
+# --- изображения (imv) ---
+image/png=imv.desktop
+image/jpeg=imv.desktop
+image/gif=imv.desktop
+image/bmp=imv.desktop
+image/tiff=imv.desktop
+image/tiff-fx=imv.desktop
+image/svg+xml=imv.desktop
+image/webp=imv.desktop
+image/heif=imv.desktop
+image/avif=imv.desktop
+image/jxl=imv.desktop
+image/qoi=imv.desktop
+image/x-farbfeld=imv.desktop
+
+# --- архивы: смотреть и распаковывать в файловом менеджере ---
+application/zip=org.gnome.Nautilus.desktop
+application/x-tar=org.gnome.Nautilus.desktop
+application/gzip=org.gnome.Nautilus.desktop
+application/x-gzip=org.gnome.Nautilus.desktop
+application/bzip2=org.gnome.Nautilus.desktop
+application/x-bzip=org.gnome.Nautilus.desktop
+application/x-bzip2-compressed-tar=org.gnome.Nautilus.desktop
+application/x-7z-compressed=org.gnome.Nautilus.desktop
+application/x-7z-compressed-tar=org.gnome.Nautilus.desktop
+application/x-compressed-tar=org.gnome.Nautilus.desktop
+application/x-cpio=org.gnome.Nautilus.desktop
+application/x-lha=org.gnome.Nautilus.desktop
+application/x-lzip=org.gnome.Nautilus.desktop
+application/x-lzip-compressed-tar=org.gnome.Nautilus.desktop
+application/x-lzma=org.gnome.Nautilus.desktop
+application/x-lzma-compressed-tar=org.gnome.Nautilus.desktop
+application/x-tarz=org.gnome.Nautilus.desktop
+application/x-xar=org.gnome.Nautilus.desktop
+application/x-xz=org.gnome.Nautilus.desktop
+application/x-xz-compressed-tar=org.gnome.Nautilus.desktop
+application/x-zstd-compressed-tar=org.gnome.Nautilus.desktop
+application/zstd=org.gnome.Nautilus.desktop
+application/vnd.rar=org.gnome.Nautilus.desktop
+application/x-compress=org.gnome.Nautilus.desktop
+
+# Amberol (музыкальный плеер) объявляет inode/directory — получался обработчик
+# каталогов по умолчанию. Убираем его из списка «Открыть с помощью» для папок;
+# явный default выше всё равно решает, но меню будет чище.
+[Removed Associations]
+inode/directory=io.bassi.Amberol.desktop;

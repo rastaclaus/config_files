@@ -12,7 +12,6 @@ Merge-каталоги (`fish`, `helix`) дают приложению реал�
   helix/runtime/themes/dotfiles.toml   # тема "dotfiles" (наследует gruvbox_*)
   ironbar/colors.css                   # @define-color палитра
   ironbar/style.css                    # обёртка: colors.css + стили из репо
-  mattermost.log                       # лог wayland/mattermost-theme
   theme-hooks.log                      # вывод хуков и коды возврата
 ```
 
@@ -39,7 +38,6 @@ darkman вызывает хук `~/.local/share/darkman/theme` с `dark|light`; 
 | `40-tmux.sh` | `tmux set -s theme` запущенному серверу + обновление статус-строки |
 | `50-fish.sh` | `SIGWINCH` fish, чтобы нарисованный промпт перекрасился сразу |
 | `60-redraw.sh` | `SIGWINCH` ANSI-TUI (`htop`, `less`, `ncdu`; список расширяется `DOTFILES_THEME_REDRAW`) |
-| `90-mattermost.sh` | перезапуск Mattermost, только если `THEME_PREV_MODE` реально другой |
 
 Общие помощники — `wayland/theme-hook-lib.sh` (`theme_have`, `theme_running`,
 `theme_gui`, `theme_log`, `theme_state_dir`). У Neovim хука нет намеренно: он
@@ -63,32 +61,16 @@ darkman вызывает хук `~/.local/share/darkman/theme` с `dark|light`; 
 fish — на следующем промпте, ironbar — по hot-reload обёртки; перезапускать
 ничего не нужно.
 
-## Mattermost
+## Matty
 
-Хук работает, только если есть `~/.config/Mattermost/config.json` и живая
-графическая сессия, и только при реальной смене режима (иначе `verify.sh` и
-повторный `theme-sync` перезапускали бы приложение).
+Matty: нативный клиент Mattermost (Rust/GPUI), отдельного хука нет.
+`theme = "system"` в `~/.config/Matty/settings.json` заставляет его следовать
+`org.freedesktop.appearance` через портал, поэтому окно перекрашивается само.
+Сессия хранится в Secret Service (`gnome-keyring`), см.
+[README](../README.md#gnome-keyring).
 
-- Тема чата **не локальная**, а серверная настройка пользователя: скрипт шлёт
-  `theme/{dark,light}/mattermost.json` (Onyx и Quartz из v10.10.1) через
-  `PUT /api/v4/users/<id>/preferences` для каждого сервера из `config.json`.
-  Токен и id читаются только на чтение из `~/.config/Mattermost/Cookies`.
-- Оформление окна идёт от `darkMode`, иконка трея — от `trayIconTheme`;
-  `themeSyncing` не трогается: при `false` приложение следует GTK-схеме, которую
-  уже ставит `theme-sync`.
-- Имена вариантов иконки перевёрнуты: `"light"` — белая (для тёмной панели),
-  поэтому для тёмной темы пишется `light` и наоборот. Явно, а не `"use_system"`:
-  на Linux в 6.3.1 `getAppsUseLightTheme()` всегда возвращает `true`, так что
-  `use_system` схлопывается в `"dark"`.
-- `config.json` читается только при старте, поэтому порядок
-  `kill → API + config.json → start` (`SIGTERM`, затем `SIGKILL` через 5 с),
-  и только если приложение было запущено.
-
-Ошибки уходят в `mattermost.log` и переключение не ломают.
-`MATTERMOST_THEME_NO_RESTART=1` — записать без перезапуска,
-`THEME_SYNC_NO_MATTERMOST=1` — пропустить хук, `THEME_SYNC_NO_RELOAD=1` —
-пропустить все перезагрузки и хуки (так `verify.sh` остаётся без побочных
-эффектов).
+`THEME_SYNC_NO_RELOAD=1` — пропустить все перезагрузки и хуки (так `verify.sh`
+остаётся без побочных эффектов).
 
 ## Обои
 

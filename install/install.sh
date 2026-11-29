@@ -108,6 +108,80 @@ setup_nerd_font_symbols() {
   run sudo ln -s "$src" "$dst" || warn "failed to enable Nerd Font symbols fallback"
 }
 
+# gnome-keyring: PAM разблокирует login-коллекцию паролем учётной записи.
+# Пакет приносит pam_gnome_keyring.so и socket-activated демон, но Arch не
+# подключает модуль к консольному входу. Без этого демон работает, а login
+# остаётся запертым: Secret Service-клиенты (Matty, Chromium, nm-applet)
+# не могут сохранить секреты между запусками.
+setup_gnome_keyring() {
+  [[ "$PROFILE" == "gui" ]] || return 0
+
+  local mod="/usr/lib/security/pam_gnome_keyring.so"
+  local pam_login="/etc/pam.d/login"
+  local pam_passwd="/etc/pam.d/passwd"
+
+  if [[ ! -e "$mod" ]]; then
+    warn "pam_gnome_keyring.so not found (gnome-keyring not installed?); PAM setup skipped"
+    return 0
+  fi
+
+  if grep -q 'pam_gnome_keyring\.so' "$pam_login" 2>/dev/null; then
+    info "PAM login already unlocks the keyring"
+  else
+    log "configuring PAM login for gnome-keyring"
+    run mkdir -p "$BACKUP"
+    run sudo cp -a "$pam_login" "$BACKUP/pam.d-login"
+    # auth optional должен идти после pam_unix, поэтому вставляем его после
+    # include, который выполняет аутентификацию; session auto_start поднимает
+    # демон и разблокирует login-коллекцию.
+    run sudo sed -i \
+      -e '/^auth[[:space:]]\+include[[:space:]]\+system-local-login/a auth       optional     pam_gnome_keyring.so' \
+      -e '/^session[[:space:]]\+include[[:space:]]\+system-local-login/a session    optional     pam_gnome_keyring.so auto_start' \
+      "$pam_login"
+    if [[ $DRY_RUN -eq 0 ]]; then
+      grep -q 'pam_gnome_keyring\.so' "$pam_login" 2>/dev/null ||
+        warn "could not patch $pam_login; add pam_gnome_keyring.so manually"
+    fi
+  fi
+
+  if grep -q 'pam_gnome_keyring\.so' "$pam_passwd" 2>/dev/null; then
+    info "PAM passwd already syncs the keyring password"
+  else
+    log "configuring PAM passwd for gnome-keyring"
+    run mkdir -p "$BACKUP"
+    run sudo cp -a "$pam_passwd" "$BACKUP/pam.d-passwd"
+    run sudo sh -c "printf '\npassword optional pam_gnome_keyring.so\n' >> '$pam_passwd'"
+  fi
+
+  # Сокет включается пресетом пакета, но пресеты на разных машинах разные.
+  if command -v systemctl >/dev/null 2>&1; then
+    run systemctl --user enable --now gnome-keyring-daemon.socket ||
+      warn "could not enable gnome-keyring-daemon.socket"
+  fi
+
+  # Если login-коллекция уже есть, делаем её коллекцией по умолчанию.
+  # Иначе PAM создаст её при следующем входе, и команду нужно повторить.
+  local cur
+  if [[ -f "$HOME/.local/share/keyrings/login.keyring" ]] &&
+     command -v busctl >/dev/null 2>&1; then
+    cur="$(busctl --user call org.freedesktop.secrets /org/freedesktop/secrets \
+      org.freedesktop.Secret.Service ReadAlias s default 2>/dev/null |
+      sed -n 's/^o "\(.*\)"$/\1/p' || true)"
+    if [[ "$cur" == "/org/freedesktop/secrets/collection/login" ]]; then
+      info "keyring: default collection is login"
+    else
+      log "keyring: switching default collection to login"
+      run busctl --user call org.freedesktop.secrets /org/freedesktop/secrets \
+        org.freedesktop.Secret.Service SetAlias so default \
+        /org/freedesktop/secrets/collection/login ||
+        warn "could not set the default keyring collection"
+    fi
+  else
+    info "keyring: login collection will be created on the next login"
+    info "  after relogin run: ./install/install.sh --no-packages --no-links --no-shell --no-nvim"
+  fi
+}
+
 # web-docs-mcp and other MCP helpers are provisioned by their own installer.
 
 if [[ $DO_PACKAGES -eq 1 ]]; then
@@ -158,6 +232,10 @@ if [[ $DO_PACKAGES -eq 1 ]]; then
 else
   log "skipping packages (--no-packages)"
 fi
+
+# Keyring is a session/PAM concern, not a package concern: run it even with
+# --no-packages, so an existing machine can be fixed without reinstalling.
+setup_gnome_keyring
 
 # ----------------------------------------------------------------------- links
 cleanup_legacy_hooks() { # старые хуки darkman: только симлинки внутрь $REPO

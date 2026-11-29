@@ -44,7 +44,11 @@ vlc-plugins-extra            # доп. плагины VLC (не входят в 
 # --- messengers / chat ---
 telegram-desktop             # мессенджер Telegram (Qt6)
 element-desktop              # клиент Matrix (Element, electron)
-mattermost-desktop           # клиент Mattermost (electron)
+# Mattermost: matty-bin из AUR (см. packages/aur/gui.txt)
+
+# --- secrets / keyring ---
+gnome-keyring                # Secret Service: сессии Matty, VPN и пароли приложений
+libsecret                    # клиентская библиотека Secret Service и secret-tool
 
 # --- diagrams / previews (gui only: тянут chromium и opencv/ffmpeg) ---
 mermaid-cli                  # рендер диаграмм Mermaid (mmdc) -> chromium

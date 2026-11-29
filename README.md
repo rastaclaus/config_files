@@ -117,8 +117,8 @@ wm none    # консоль без композитора
   при старте, и без хоста навсегда остаются с `GtkStatusIcon`, который Wayland
   показать не может. Пакетную autostart-запись гасит
   `autostart/nm-applet.desktop` (`Hidden=true`).
-- `mattermost-theme`, `applications/theme-switch` — тема Mattermost и ручное
-  переключение (см. [docs/theme.md](docs/theme.md)).
+- `applications/theme-switch` — ручное переключение темы (см.
+  [docs/theme.md](docs/theme.md)).
 
 Статусбар — **ironbar** на обоих: один `ironbar/config.yaml`, модули
 `workspaces`/`focused` определяют композитор в рантайме. В репозитории только
@@ -141,6 +141,30 @@ wlroots-композиторы), в обоих `Settings=darkman` и `Inhibit=no
 только в `sway/config`. Обёртки в `applications/`: `chromium-wayland` добавляет
 Ozone/Wayland-флаги, `chromium-proxy` — ещё `socks5://localhost:2080` и отдельный
 профиль.
+
+## GNOME Keyring
+
+`gnome-keyring` и `libsecret` ставятся в gui-профиле. Установщик добавляет
+`pam_gnome_keyring.so` в `/etc/pam.d/login` (`auth optional` и `session optional
+... auto_start`) и в `/etc/pam.d/passwd` (`password optional`), включает
+`gnome-keyring-daemon.socket`, а порталы niri/sway получают
+`org.freedesktop.impl.portal.Secret=gnome-keyring`.
+
+PAM разблокирует коллекцию `login` паролем входа. На уже настроенной машине
+после первого входа с новым PAM её нужно сделать коллекцией по умолчанию:
+
+```sh
+busctl --user call org.freedesktop.secrets /org/freedesktop/secrets \
+  org.freedesktop.Secret.Service ReadAlias s default
+# если это не .../collection/login:
+busctl --user call org.freedesktop.secrets /org/freedesktop/secrets \
+  org.freedesktop.Secret.Service SetAlias so default \
+  /org/freedesktop/secrets/collection/login
+```
+
+Проверка: `secret-tool store` / `secret-tool lookup`, а Matty после одного входа
+больше не спрашивает пароль. Старую `Default_keyring` можно удалить после
+проверки: Matty и VPN перезапишут нужные секреты в `login`.
 
 ## Терминал
 
@@ -197,7 +221,7 @@ sudo sed -i '/^QT_QPA_PLATFORMTHEME=/d' /etc/environment
 echo 'QT_QPA_PLATFORMTHEME=gtk3' | sudo tee -a /etc/environment
 ```
 
-Состояние, контракт хуков, Mattermost, обои и особенности каждого приложения —
+Состояние, контракт хуков, обои и особенности каждого приложения —
 [docs/theme.md](docs/theme.md).
 
 ## Установка
@@ -283,8 +307,8 @@ sudo usermod -aG docker "$USER"
 (симлинки, цели `symlinks.conf`, state-каталог), ни пути установленных пакетов
 (`pacman -Qo`). Пути — из `cleanup-paths.conf` плюс эвристика по имени пакета без
 регистра и разделителей (`Code` ~ `code`); если каталог может принадлежать
-остающемуся пакету, эвристика отступает (`~/.config/Mattermost` выживает, когда
-удаляют только сервер, а `mattermost-desktop` остаётся).
+остающемуся пакету, эвристика отступает (`~/.config/Element` не трогается, пока
+стоит `element-desktop`).
 
 `--purge-*` работают только с `--apply` (в dry-run печатают, что и сколько
 переедет) и смотрят на объединение текущих кандидатов и `removed.txt` **всех**
@@ -329,7 +353,7 @@ cp vpn/local.env.example vpn/local.env   # заполнить, chmod 600
 |---|---|
 | [docs/kitty.md](docs/kitty.md) | kitty: авто-темы, hints, SSH, tmux |
 | [docs/wezterm.md](docs/wezterm.md) | wezterm: авто-тема без хука, вкладки, phys-биндинги, персистентный SSH-mux |
-| [docs/theme.md](docs/theme.md) | state-каталог, хуки, Mattermost, обои, per-app поведение |
+| [docs/theme.md](docs/theme.md) | state-каталог, хуки, Matty, обои, per-app поведение |
 | [docs/niri.md](docs/niri.md) | шпаргалка niri: модель окон, биндинги, визуал, диагностика |
 | [docs/nvim.md](docs/nvim.md) | git-ревью (gitsigns, review.nvim, fzf-lua, diffview) и автодополнение в редакторе |
 | [vpn/README.md](vpn/README.md) | скелет OpenVPN и его переменные |

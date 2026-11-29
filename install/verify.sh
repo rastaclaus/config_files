@@ -74,7 +74,7 @@ else
 fi
 
 # darkman.service переживает перезапуск niri/sway, поэтому унаследованный
-# NIRI_SOCKET/SWAYSOCK может указывать на мёртвый сокет, и обои с Mattermost
+# NIRI_SOCKET/SWAYSOCK может указывать на мёртвый сокет, и обои с хуками темы
 # молча пропускались. compositor-env.sh обязан найти живой сокет заново.
 if env NIRI_SOCKET=/nonexistent/niri.sock SWAYSOCK=/nonexistent/sway.sock \
         bash -c '. "$1"; theme_compositor_resolve' _ "$REPO/wayland/compositor-env.sh" \
@@ -84,6 +84,62 @@ elif [[ "$declared_profile" == "headless" ]]; then
     ok "no compositor to resolve (headless)"
 else
     bad "compositor-env.sh could not find a live compositor socket"
+fi
+
+# ------------------------------------------------ 2b. gnome-keyring
+# PAM разблокирует login-коллекцию, сокет поднимает демон, portal отдаёт
+# Secret Service sandbox-приложениям. Без этого Matty и nm-applet не могут
+# сохранить секреты между запусками.
+if [[ "$declared_profile" == "gui" ]]; then
+    if command -v gnome-keyring-daemon >/dev/null 2>&1; then
+        ok "gnome-keyring installed"
+    else
+        bad "gnome-keyring is not installed (gui profile)"
+    fi
+    if [[ -e /usr/lib/security/pam_gnome_keyring.so ]]; then
+        ok "pam_gnome_keyring.so present"
+    else
+        bad "missing /usr/lib/security/pam_gnome_keyring.so"
+    fi
+    if grep -q 'pam_gnome_keyring\.so' /etc/pam.d/login 2>/dev/null; then
+        ok "PAM login unlocks gnome-keyring"
+    else
+        bad "/etc/pam.d/login has no pam_gnome_keyring.so"
+    fi
+    if grep -q 'pam_gnome_keyring\.so' /etc/pam.d/passwd 2>/dev/null; then
+        ok "PAM passwd syncs gnome-keyring password"
+    else
+        warn "/etc/pam.d/passwd has no pam_gnome_keyring.so (password change will desync)"
+    fi
+    if command -v secret-tool >/dev/null 2>&1; then
+        ok "secret-tool available"
+    else
+        bad "secret-tool missing (libsecret)"
+    fi
+    if systemctl --user is-enabled --quiet gnome-keyring-daemon.socket 2>/dev/null; then
+        ok "gnome-keyring-daemon.socket enabled"
+    else
+        warn "gnome-keyring-daemon.socket is not enabled"
+    fi
+    if command -v busctl >/dev/null 2>&1; then
+        keyring_collection="$(busctl --user call org.freedesktop.secrets /org/freedesktop/secrets \
+            org.freedesktop.Secret.Service ReadAlias s default 2>/dev/null |
+            sed -n 's/^o "\(.*\)"$/\1/p' || true)"
+        case "$keyring_collection" in
+            /org/freedesktop/secrets/collection/login)
+                ok "default keyring collection is login"
+                ;;
+            "")
+                warn "cannot read the default keyring collection; relogin after PAM setup"
+                ;;
+            *)
+                warn "default keyring collection is ${keyring_collection##*/}; after relogin run:"
+                warn "  busctl --user call org.freedesktop.secrets /org/freedesktop/secrets org.freedesktop.Secret.Service SetAlias so default /org/freedesktop/secrets/collection/login"
+                ;;
+        esac
+    fi
+else
+    ok "gnome-keyring not required on headless"
 fi
 
 # merge-каталоги: реальные каталоги, файлы — ссылки внутрь репозитория
@@ -338,24 +394,6 @@ else
     bad "missing wayland/theme-hook-lib.sh"
 fi
 
-# Mattermost: пресеты чата пишутся в серверный user preference как JSON, поэтому
-# файл должен парситься jq и нести ожидаемый type (quartz/onyx).
-if command -v jq >/dev/null 2>&1; then
-    while read -r mm_mode mm_type; do
-        f="$REPO/theme/$mm_mode/mattermost.json"
-        if ! jq -e . "$f" >/dev/null 2>&1; then
-            bad "theme/$mm_mode/mattermost.json is missing or not valid JSON"
-        elif [[ "$(jq -r '.type // empty' "$f")" != "$mm_type" ]]; then
-            bad "theme/$mm_mode/mattermost.json: expected type '$mm_type'"
-        else
-            ok "theme/$mm_mode/mattermost.json ($mm_type)"
-        fi
-    done <<'EOF'
-dark Onyx
-light Quartz
-EOF
-fi
-
 # ------------------------------------- 5. нет хардкода домашнего пути
 # Exec в .desktop не раскрывает ~/$HOME, поэтому туда легко вписать /home/<user>.
 # Ловим такие пути в трекаемых файлах; документация — исключение.
@@ -405,11 +443,10 @@ case "$cur" in
     *) cur=light ;;
 esac
 # Тот же режим уже записан выше циклом, но theme-sync всё равно прогоняется,
-# чтобы восстановить reload-часть; Mattermost при этом не перезапускается
-# (скрипт срабатывает только на реальной смене режима). Заодно проверяем, что
-# ни один хук не упал: их коды пишутся в лог рядом со строкой переключения.
+# чтобы восстановить reload-часть. Заодно проверяем, что ни один хук не упал:
+# их коды пишутся в лог рядом со строкой переключения.
 hooklog="$(mktemp)"
-THEME_SYNC_NO_MATTERMOST=1 THEME_HOOK_LOG="$hooklog" "$REPO/wayland/theme-sync" "$cur"
+THEME_HOOK_LOG="$hooklog" "$REPO/wayland/theme-sync" "$cur"
 failed_hooks="$(grep -E ' rc=[1-9][0-9]*$' "$hooklog" || true)"
 if [[ -n "$failed_hooks" ]]; then
     while IFS= read -r line; do bad "theme hook failed: $line"; done <<< "$failed_hooks"

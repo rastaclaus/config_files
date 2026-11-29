@@ -3,3 +3,4 @@ networkmanager-dmenu-git     # выбор сети через dmenu/rofi
 rofi-unicode                 # поиск Unicode-символов в rofi
 sway-interactive-screenshot  # скриншот с выбором области и аннотацией
 ttf-openwebicons             # шрифт OpenWebIcons (иконки)
+matty-bin                    # нативный клиент Mattermost (Rust/GPUI, заменяет mattermost-desktop)

@@ -167,7 +167,7 @@ expand_path() { # ~ -> $HOME, глобы раскрываются
 
 # Пакет, которому может принадлежать каталог, среди остающихся
 # (desired/protected/keep): сравнение нормализованных имён с учётом вложенности
-# (каталог Mattermost ~ mattermost, но и mattermost-desktop).
+# (каталог Element ~ element, но и element-desktop).
 kept_owner_of() { # <norm-name> -> имя пакета, rc=0 | rc=1
   local n="$1" p pn
   for p in "${!DESIRED[@]}" "${!KEEP[@]}" "${!PROTECTED[@]}"; do
@@ -197,7 +197,7 @@ user_paths_for() { # pkg -> пути в $HOME
       [[ -n "$cand" ]] || continue
       [[ "$(norm "$(basename "$cand")")" == "$(norm "$p")" ]] || continue
       # Каталог может принадлежать и удаляемому пакету, и остающемуся
-      # (Mattermost ~ mattermost vs mattermost-desktop) — тогда не трогаем.
+      # (Element ~ element vs element-desktop) — тогда не трогаем.
       if owner="$(kept_owner_of "$(norm "$(basename "$cand")")")"; then
         warn "не трогаю $cand: может принадлежать остающемуся пакету $owner"
         continue

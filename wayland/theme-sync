@@ -16,10 +16,9 @@
 #
 # THEME_SYNC_NO_RELOAD=1 — только записать файлы (используется verify.sh).
 # THEME_SYNC_NO_WALLPAPER=1 — не трогать обои.
-# THEME_SYNC_NO_MATTERMOST=1 — не перезапускать Mattermost.
 #
 # Хуки не знают, было ли это реальной сменой режима: они сравнивают
-# THEME_PREV_MODE с режимом, ради которого вызваны (см. 90-mattermost.sh).
+# THEME_PREV_MODE с режимом, ради которого вызваны (см. 50-fish.sh).
 set -euo pipefail
 
 SCRIPT="$(readlink -f "${BASH_SOURCE[0]}")"
@@ -63,7 +62,7 @@ copy "$REPO/theme/$mode/ironbar.css" "$STATE/ironbar/colors.css"
 [[ ${THEME_SYNC_NO_RELOAD:-0} == 1 ]] && exit 0
 
 # Композитор мог быть перезапущен уже после старта darkman.service, и тогда
-# унаследованные NIRI_SOCKET/SWAYSOCK указывают в никуда: обои и Mattermost
+# унаследованные NIRI_SOCKET/SWAYSOCK указывают в никуда: обои и хуки темы
 # молча пропускались. Резолвим живой сокет заново и экспортируем его.
 compositor_ok=0
 theme_compositor_resolve && compositor_ok=1

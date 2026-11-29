@@ -19,7 +19,6 @@ cups                                  12.8 MiB
 # hey-bin                                6.9 MiB
 # kdl-lsp                                4.2 MiB
 # libreoffice-fresh                     423.0 MiB
-# mattermost                            271.2 MiB
 # mypy                                  25.8 MiB
 pantum-driver                         36.0 MiB
 # pdftricks                             814.1 KiB

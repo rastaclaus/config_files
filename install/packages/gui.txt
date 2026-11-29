@@ -31,9 +31,10 @@ chromium                     # браузер (обёртки Wayland/прокс
 firefox                      # браузер
 
 # --- офис / документы / медиа ---
-# Nautilus — обработчик inode/directory (GUI-файловый менеджер; в niri
-# встроенного нет, пакет и так приезжает зависимостью xdg-desktop-portal-gnome).
-nautilus                     # файловый менеджер (каталоги, архивы)
+# Каталоги по умолчанию открывает yazi из base.txt (см. mimeapps.list);
+# Nautilus остаётся обработчиком архивов и приезжает зависимостью
+# xdg-desktop-portal-gnome.
+nautilus                     # GUI-файловый менеджер, архивы
 zathura                      # просмотр PDF/EPUB/DjVu/PS
 zathura-pdf-mupdf            # бэкенд PDF/EPUB/XPS (mupdf)
 zathura-djvu                 # бэкенд DjVu

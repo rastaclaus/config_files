@@ -21,7 +21,8 @@ MIME-типы**: `text/x-python` → `text/plain`. Благодаря насле
 | тип | приложение | почему |
 |---|---|---|
 | `x-scheme-handler/http`, `https`, `about`, `unknown`, `text/html` | `firefox.desktop` | основной браузер; раньше `about`/`unknown` уходили в Chromium |
-| `inode/directory`, архивы | `org.gnome.Nautilus.desktop` | в niri **нет** встроенного файлового менеджера; Nautilus и так стоит зависимостью `xdg-desktop-portal-gnome`, умеет архивы |
+| `inode/directory` | `yazi.desktop` | в niri **нет** встроенного файлового менеджера; yazi уже стоит из base-манифеста |
+| архивы | `org.gnome.Nautilus.desktop` | yazi архивы не распаковывает; Nautilus и так стоит зависимостью `xdg-desktop-portal-gnome` |
 | `text/plain` и код | `org.neovim.nvim.desktop` | обёртка из `applications/`, запускает `kitty nvim %F` |
 | `application/pdf`, `epub+zip`, `mobi`, `oxps` | `org.pwmt.zathura-pdf-mupdf.desktop` | zathura + mupdf читает PDF и EPUB одним бэкендом |
 | `image/vnd.djvu*` | `org.pwmt.zathura-djvu.desktop` | отдельный плагин zathura |
@@ -31,20 +32,26 @@ MIME-типы**: `text/x-python` → `text/plain`. Благодаря насле
 `text/csv`, `text/rtf` и офисные форматы намеренно не переопределены:
 GIO отдаёт их LibreOffice.
 
-## Neovim: почему своя обёртка
+## Terminal=true: обёртки Neovim и Yazi
 
-Пакетный `org.neovim.nvim.desktop` объявлен с `Terminal=true`. GLib запускает
-такие записи через терминал по умолчанию (`xdg-terminal-exec` или настройку
-GNOME), которого в niri нет, — двойной клик по файлу в Nautilus или запуск из
-rofi заканчивались ошибкой. Поэтому `applications/org.neovim.nvim.desktop`
-перекрывает системный файл (user-каталог приоритетнее `/usr/share`) и содержит
+Пакетные `org.neovim.nvim.desktop` и `yazi.desktop` объявлены с
+`Terminal=true`. GLib запускает такие записи через терминал по умолчанию
+(`xdg-terminal-exec` или GSettings `org.gnome.desktop.default-applications.terminal`),
+которого в niri нет, поэтому запуск из rofi или файлового менеджера падал.
+Обёртки в `applications/` перекрывают системные файлы (user-каталог
+приоритетнее `/usr/share`) и запускают kitty сами:
 
 ```ini
-Exec=kitty nvim %F
+Exec=kitty nvim %F      # org.neovim.nvim.desktop
+Exec=kitty --title yazi yazi %f   # yazi.desktop
 Terminal=false
 ```
 
-`%F` передаёт локальные пути; без аргументов открывается пустой буфер.
+`%F`/`%f` передают локальные пути; без аргументов Neovim открывает пустой
+буфер, yazi — домашний каталог. Если понадобятся остальные `Terminal=true`
+записи (htop, vim), достаточно поставить `xdg-terminal-exec` и задать
+`TERMINAL=kitty`; для этих двух обёртки всё равно надёжнее.
+
 После правки `.desktop` нужно обновить кэш:
 
 ```sh

@@ -238,18 +238,21 @@ if [[ "$declared_profile" == "gui" ]]; then
     }
     check_default text/html firefox.desktop
     check_default x-scheme-handler/https firefox.desktop
-    check_default inode/directory org.gnome.Nautilus.desktop
+    check_default inode/directory yazi.desktop
+    check_default application/zip org.gnome.Nautilus.desktop
     check_default text/plain org.neovim.nvim.desktop
     check_default application/pdf org.pwmt.zathura-pdf-mupdf.desktop
     check_default application/epub+zip org.pwmt.zathura-pdf-mupdf.desktop
     check_default image/png imv.desktop
     # Terminal=true на niri без xdg-terminal-exec не стартует, поэтому у
-    # Neovim своя обёртка (kitty nvim %F).
-    if [[ -e "$HOME/.local/share/applications/org.neovim.nvim.desktop" ]]; then
-        ok "Neovim desktop wrapper linked"
-    else
-        bad "missing ~/.local/share/applications/org.neovim.nvim.desktop"
-    fi
+    # Neovim и yazi свои обёртки (kitty ...).
+    for wrapper in org.neovim.nvim.desktop yazi.desktop; do
+        if [[ -e "$HOME/.local/share/applications/$wrapper" ]]; then
+            ok "$wrapper wrapper linked"
+        else
+            bad "missing ~/.local/share/applications/$wrapper"
+        fi
+    done
 fi
 
 # --------------------------------------------------------- 3. legacy-хуки

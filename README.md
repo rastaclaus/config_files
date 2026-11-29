@@ -152,14 +152,16 @@ Ozone/Wayland-флаги, `chromium-proxy` — ещё `socks5://localhost:2080` 
 | что | чем |
 |---|---|
 | ссылки, `text/html` | firefox (для CLI ещё `BROWSER=firefox`) |
-| каталоги, архивы | Nautilus (в niri встроенного файлового менеджера нет) |
+| каталоги | yazi в kitty (в niri встроенного файлового менеджера нет) |
+| архивы | Nautilus (yazi их не распаковывает) |
 | текст и код | Neovim в kitty — обёртка `applications/org.neovim.nvim.desktop` |
 | PDF, EPUB, DjVu, PS | zathura (`pdf-mupdf`, `djvu`, `ps`) |
 | изображения | imv (Wayland; eog ставится вместо него одной строкой) |
 
-Пакетный `org.neovim.nvim.desktop` объявлен с `Terminal=true`: GLib ищет
-терминал по умолчанию, которого в сессии niri нет, и запуск из Nautilus/rofi
-падал. Обёртка перекрывает системный `.desktop` и вызывает `kitty nvim %F`.
+Пакетные `org.neovim.nvim.desktop` и `yazi.desktop` объявлены с `Terminal=true`:
+GLib ищет терминал по умолчанию, которого в сессии niri нет, и запуск из
+rofi/файлового менеджера падал. Обёртки в `applications/` перекрывают системные
+`.desktop` и сами вызывают `kitty nvim %F` / `kitty yazi`.
 
 ## GNOME Keyring
 

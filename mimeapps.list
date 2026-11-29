@@ -7,8 +7,10 @@
 #
 # Что куда:
 #   * ссылки/вёб          firefox
-#   * каталоги            Nautilus (GUI-файловый менеджер из зависимости
-#                         xdg-desktop-portal-gnome; в niri своего нет)
+#   * каталоги            yazi в kitty (обёртка applications/yazi.desktop;
+#                         в niri встроенного файлового менеджера нет)
+#   * архивы              Nautilus: yazi их не распаковывает, а Nautilus
+#                         и так стоит зависимостью xdg-desktop-portal-gnome
 #   * текст и код         org.neovim.nvim.desktop — обёртка из applications/,
 #                         запускает `kitty nvim` (системный .desktop с
 #                         Terminal=true на niri не стартует)
@@ -36,7 +38,7 @@ application/x-extension-xhtml=firefox.desktop
 application/x-extension-xht=firefox.desktop
 
 # --- файловый менеджер ---
-inode/directory=org.gnome.Nautilus.desktop
+inode/directory=yazi.desktop
 
 # --- текст и код (Neovim в kitty) ---
 text/english=org.neovim.nvim.desktop

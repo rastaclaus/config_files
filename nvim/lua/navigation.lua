@@ -15,7 +15,15 @@ local function project_root()
 		return cwd
 	end
 	local start = is_file and vim.fs.dirname(name) or cwd
-	return vim.fs.root(start, project_markers) or (vim.fs.relpath(cwd, start) and cwd or start)
+	local root = vim.fs.root(start, project_markers)
+	if root then
+		return root
+	end
+	-- Do not scan an entire home directory or filesystem for a standalone file.
+	if cwd ~= vim.uv.os_homedir() and cwd ~= vim.fs.dirname(cwd) and vim.fs.relpath(cwd, start) then
+		return cwd
+	end
+	return start
 end
 
 local function notify(message, level)
@@ -132,6 +140,25 @@ local function rg_value(value)
 	return value.text or vim.base64.decode(value.bytes)
 end
 
+local function grep_items(root, stdout, limit)
+	local items = {}
+	for line in stdout:gmatch("[^\n]+") do
+		local event = vim.json.decode(line)
+		if event.type == "match" then
+			local data = event.data
+			local filename = vim.fs.joinpath(root, (rg_value(data.path):gsub("^%./", "")))
+			local text = rg_value(data.lines):gsub("\r?\n$", "")
+			for _, match in ipairs(data.submatches) do
+				if #items == limit then
+					return items, true
+				end
+				items[#items + 1] = { filename = filename, text = text, lnum = data.line_number, col = match.start + 1 }
+			end
+		end
+	end
+	return items, false
+end
+
 local function grep_project(pattern, root)
 	if vim.fn.executable("rg") == 0 then
 		notify("Project grep requires ripgrep (rg)", vim.log.levels.WARN)
@@ -140,14 +167,15 @@ local function grep_project(pattern, root)
 
 	grep_id = grep_id + 1
 	local id = grep_id
-	if grep_job and not grep_job:is_closing() then
-		grep_job:kill(15)
+	if grep_job then
+		pcall(grep_job.kill, grep_job, 15)
+		grep_job = nil
 	end
 	local win = vim.api.nvim_get_current_win()
 	local buf = vim.api.nvim_get_current_buf()
 	-- Pass the regex as an argv element, and use JSON for paths, byte offsets
 	-- and non-UTF-8 data rather than trying to split colon-delimited output.
-	grep_job = vim.system({
+	local ok, process = pcall(vim.system, {
 		"rg", "--no-config", "--json", "--smart-case", "--hidden", "-g", "!.git", "-e", pattern, "--", ".",
 	}, { cwd = root }, vim.schedule_wrap(function(result)
 		if id ~= grep_id then
@@ -163,40 +191,33 @@ local function grep_project(pattern, root)
 			return
 		end
 
-		local items = {}
 		local limit = 10000
-		for line in (result.stdout or ""):gmatch("[^\n]+") do
-			local event = vim.json.decode(line)
-			if event.type == "match" then
-				local data = event.data
-				local filename = vim.fs.joinpath(root, (rg_value(data.path):gsub("^%./", "")))
-				local text = rg_value(data.lines):gsub("\r?\n$", "")
-				for _, match in ipairs(data.submatches) do
-					items[#items + 1] = { filename = filename, text = text, lnum = data.line_number, col = match.start + 1 }
-					if #items > limit then
-						break
-					end
-				end
-				if #items > limit then
-					break
-				end
-			end
+		local parsed, items, truncated = pcall(grep_items, root, result.stdout or "", limit)
+		if not parsed then
+			notify("Could not read ripgrep results: " .. tostring(items), vim.log.levels.ERROR)
+			return
 		end
 		if #items == 0 then
 			return
 		end
-		local suffix = ""
-		if #items > limit then
-			items[#items] = nil
-			suffix = (" (first %d matches)"):format(limit)
+		local suffix = truncated and (" (first %d matches)"):format(limit) or ""
+		local list = { nr = "$", title = ("Grep %s: %s%s"):format(root, pattern, suffix), items = items }
+		if vim.fn.setqflist({}, " ", list) ~= 0 then
+			notify("Could not populate quickfix", vim.log.levels.ERROR)
+			return
 		end
-		vim.fn.setqflist({}, " ", { title = ("Grep %s: %s%s"):format(root, pattern, suffix), items = items })
-		if vim.api.nvim_get_current_win() == win and vim.api.nvim_get_current_buf() == buf then
+		if vim.api.nvim_get_current_win() == win and vim.api.nvim_get_current_buf() == buf
+			and vim.api.nvim_get_mode().mode == "n" then
 			vim.cmd("botright copen")
 		else
 			notify(("Project grep: %d matches%s in quickfix"):format(#items, suffix))
 		end
 	end))
+	if ok then
+		grep_job = process
+	else
+		notify("Could not start rg: " .. tostring(process), vim.log.levels.ERROR)
+	end
 end
 
 vim.api.nvim_create_user_command("GrepProject", function(args)
@@ -214,11 +235,11 @@ end, { nargs = "?", desc = "Search the project with ripgrep into quickfix" })
 
 map("<leader>ff", function()
 	if vim.fn.executable("rg") == 0 then
-		vim.api.nvim_feedkeys(vim.keycode(":edit <C-z>"), "n", false)
+		vim.api.nvim_feedkeys(vim.keycode(":edit <C-z>"), "in", false)
 		return
 	end
 	refresh_files(project_root())
-	vim.api.nvim_feedkeys(vim.keycode(":" .. file_command .. " <C-z>"), "n", false)
+	vim.api.nvim_feedkeys(vim.keycode(":" .. file_command .. " <C-z>"), "in", false)
 end, "Find project file")
 map("<leader>fg", "<Cmd>GrepProject<CR>", "Grep project into quickfix")
 map("<leader>fb", ":buffer <C-z>", "Find buffer")

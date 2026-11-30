@@ -16,6 +16,10 @@ local ok, err = pcall(vim.pack.add, {
 	-- No semver tags upstream: nvim-pack-lock.json freezes the exact revision.
 	{ src = gh("ibhagwan/fzf-lua") },
 	{ src = gh("folke/which-key.nvim"), version = vim.version.range("3") },
+	-- The last tag is 0.10.0 (Sep 2025); master carries the pairing fixes made
+	-- since then, so track the branch and let the lock file pin the revision.
+	{ src = gh("windwp/nvim-autopairs") },
+	{ src = gh("kylechui/nvim-surround"), version = vim.version.range("4") },
 }, { confirm = false })
 
 if not ok then
@@ -25,3 +29,5 @@ end
 
 require("plugins.picker").setup()
 require("plugins.hints").setup()
+require("plugins.autopairs").setup()
+require("plugins.surround").setup()

@@ -151,8 +151,7 @@ local function command(buf, lines, range, input)
 end
 
 local function apply_diff(buf, before, after, range)
-	local diff = vim.text.diff or vim.diff
-	local hunks = diff(table.concat(before, "\n") .. "\n", table.concat(after, "\n") .. "\n", {
+	local hunks = vim.text.diff(table.concat(before, "\n") .. "\n", table.concat(after, "\n") .. "\n", {
 		result_type = "indices",
 		algorithm = "histogram",
 		linematch = 60,

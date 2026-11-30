@@ -94,7 +94,6 @@ end
 return {
 	cmd = { "rust-analyzer" },
 	filetypes = { "rust" },
-	root_markers = { "Cargo.toml", "rust-project.json", ".git" },
 	root_dir = root_dir,
 	capabilities = {
 		experimental = {

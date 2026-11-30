@@ -9,7 +9,7 @@ local function switch_source_header(bufnr, client)
 		if not result or result == "" then
 			return vim.notify("Corresponding file cannot be determined")
 		end
-		vim.cmd.edit({ args = { vim.uri_to_fname(result) } })
+		vim.cmd.edit({ args = { vim.uri.to_fname(result) } })
 	end, bufnr)
 end
 
@@ -28,6 +28,9 @@ local function symbol_info(bufnr, client)
 		})
 	end, bufnr)
 end
+
+---@class ClangdInitializeResult: lsp.InitializeResult
+---@field offsetEncoding? string
 
 ---@type vim.lsp.Config
 return {
@@ -50,6 +53,7 @@ return {
 		textDocument = { completion = { editsNearCursor = true } },
 		offsetEncoding = { "utf-8", "utf-16" },
 	},
+	---@param result ClangdInitializeResult
 	on_init = function(client, result)
 		if result.offsetEncoding then
 			client.offset_encoding = result.offsetEncoding

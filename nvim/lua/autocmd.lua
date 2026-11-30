@@ -96,16 +96,6 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
--- Auto-close terminal when process exits
--- vim.api.nvim_create_autocmd("TermClose", {
--- 	group = augroup,
--- 	callback = function()
--- 		if vim.v.event.status == 0 then
--- 			vim.api.nvim_buf_delete(0, {})
--- 		end
--- 	end,
--- })
-
 -- Builtin cmdline autocompletion (Neovim >= 0.12): show suggestions while typing
 vim.api.nvim_create_autocmd("CmdlineChanged", {
 	group = augroup,
@@ -128,9 +118,6 @@ vim.filetype.add({
 		[".*docker%-compose.*%.ya?ml"] = "yaml.docker-compose",
 		[".*gitlab%-ci.*%.ya?ml"] = "yaml.gitlab",
 		[".*values%.ya?ml"] = "yaml.helm-values",
-	},
-	filename = {
-		["go.work"] = "gowork",
 	},
 	extension = {
 		gotmpl = "gotmpl",
@@ -181,12 +168,11 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
-
 -- Create directories when saving files
 vim.api.nvim_create_autocmd("BufWritePre", {
 	group = augroup,
 	callback = function()
-		if vim.bo.filetype == "oil" or vim.api.nvim_buf_get_name(0) == "" then
+		if vim.bo.buftype ~= "" or vim.api.nvim_buf_get_name(0) == "" then
 			return
 		end
 

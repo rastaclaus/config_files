@@ -1,6 +1,6 @@
 -- Leader key
 vim.g.mapleader = " " -- Set leader key to space
-vim.g.maplocalleader = " " -- Set local leader key (NEW)
+vim.g.maplocalleader = " " -- Set local leader key
 
 -- Buffer navigation
 vim.keymap.set("n", "<leader>bn", ":bnext<CR>", { desc = "Next buffer" })
@@ -139,7 +139,7 @@ end
 local function close_tabs_left()
 	local current_tab = vim.fn.tabpagenr()
 
-	for i = current_tab - 1, 1, -1 do
+	for _ = current_tab - 1, 1, -1 do
 		vim.cmd("1tabclose")
 	end
 end

@@ -135,16 +135,6 @@ end, {
 	desc = "Find a file relative to the project root",
 })
 
-vim.api.nvim_create_autocmd("CmdlineChanged", {
-	group = group,
-	pattern = ":",
-	callback = function()
-		if is_file_prompt() then
-			vim.fn.wildtrigger()
-		end
-	end,
-})
-
 local grep_job
 local grep_id = 0
 local function rg_value(value)

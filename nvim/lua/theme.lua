@@ -38,7 +38,7 @@ function M.start()
 	M.apply(read_mode())
 	vim.cmd.colorscheme(colorscheme)
 
-	local uv = vim.uv or vim.loop
+	local uv = vim.uv
 	M.timer = uv.new_timer()
 
 	local function kick()

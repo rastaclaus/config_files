@@ -34,7 +34,7 @@ local function clean(kind)
 		client:exec_cmd({
 			title = "Clean " .. kind,
 			command = "texlab.clean" .. kind,
-			arguments = { { uri = vim.uri_from_bufnr(bufnr) } },
+			arguments = { { uri = vim.uri.from_buf(bufnr) } },
 		}, { bufnr = bufnr }, function(err)
 			if err then
 				return vim.notify(("Failed to clean %s files: %s"):format(kind, err.message), vim.log.levels.ERROR)
@@ -64,16 +64,21 @@ local function find_environments(client, bufnr)
 end
 
 local function change_environment(client, bufnr)
-	local params = vim.lsp.util.make_position_params(0, client.offset_encoding)
+	local pos = vim.api.nvim_win_get_cursor(0)
 	vim.ui.input({ prompt = "New environment name: " }, function(input)
 		if not input or input == "" then
 			return vim.notify("No environment name provided", vim.log.levels.WARN)
 		end
-		params.newName = input
 		client:exec_cmd({
 			title = "Change environment",
 			command = "texlab.changeEnvironment",
-			arguments = { params },
+			arguments = {
+				{
+					textDocument = { uri = vim.uri.from_buf(bufnr) },
+					position = { line = pos[1] - 1, character = pos[2] },
+					newName = tostring(input),
+				},
+			},
 		}, { bufnr = bufnr })
 	end)
 end

@@ -23,11 +23,6 @@ require("conform").setup({
 		bash = { "shfmt" },
 	},
 	format_on_save = nil,
-	formatters = {
-		ruff_format = {
-			prepend_args = { "--config", "~/.ruff.toml" },
-		},
-	},
 })
 
 

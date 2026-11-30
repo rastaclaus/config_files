@@ -4,6 +4,7 @@
 local parsers = {
 	"bash",
 	"c",
+	"cpp",
 	"css",
 	"diff",
 	"dockerfile",
@@ -42,6 +43,7 @@ vim.api.nvim_create_autocmd("FileType", {
 	pattern = {
 		"bash",
 		"c",
+		"cpp",
 		"css",
 		"dockerfile",
 		"go",
@@ -62,7 +64,10 @@ vim.api.nvim_create_autocmd("FileType", {
 		"yaml",
 		"yaml.*",
 	},
-	callback = function()
+	callback = function(args)
+		if vim.b[args.buf].bigfile then
+			return
+		end
 		pcall(vim.treesitter.start)
 	end,
 })

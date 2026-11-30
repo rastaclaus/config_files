@@ -25,6 +25,7 @@ vim.lsp.enable({
 	"jsonls",
 	"yamlls",
 	"dockerls",
+	"clangd",
 	"bashls",
 	"marksman",
 	"texlab",
@@ -41,6 +42,17 @@ vim.lsp.enable({
 vim.api.nvim_create_autocmd("LspAttach", {
 	callback = function(event)
 		local buf = event.buf
+		if vim.b[buf].bigfile_full then
+			vim.lsp.buf_detach_client(buf, event.data.client_id)
+			-- vim.lsp.enable attaches the client again during the same
+			-- FileType callback, so detach once more after the event loop.
+			vim.schedule(function()
+				if vim.api.nvim_buf_is_valid(buf) then
+					pcall(vim.lsp.buf_detach_client, buf, event.data.client_id)
+				end
+			end)
+			return
+		end
 		vim.bo[buf].omnifunc = "v:lua.vim.lsp.omnifunc"
 		vim.lsp.completion.enable(true, event.data.client_id, buf, { autotrigger = false })
 		vim.bo[buf].complete = "o"

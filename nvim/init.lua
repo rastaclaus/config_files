@@ -9,3 +9,5 @@ require("autocmd")
 require("format")
 require("lsp_config")
 require("theme").start()
+-- Optional layer (vim.pack): picker maps override the native ones last.
+require("plugins")

@@ -244,14 +244,17 @@ vim.api.nvim_create_user_command("GrepProject", function(args)
 	end
 end, { nargs = "?", desc = "Search the project with ripgrep into quickfix" })
 
-map("<leader>ff", function()
+-- Native fallback for <leader>ff: the cmdline index, or plain :edit without rg.
+local function find_file()
 	if vim.fn.executable("rg") == 0 then
 		vim.api.nvim_feedkeys(vim.keycode(":edit <C-z>"), "in", false)
 		return
 	end
 	refresh_files(project_root())
 	vim.api.nvim_feedkeys(vim.keycode(":" .. file_command .. " <C-z>"), "in", false)
-end, "Find project file")
+end
+
+map("<leader>ff", find_file, "Find project file")
 map("<leader>fg", "<Cmd>GrepProject<CR>", "Grep project into quickfix")
 map("<leader>fb", ":buffer <C-z>", "Find buffer")
 map("<leader>fqq", function()
@@ -308,3 +311,7 @@ for _, jump in ipairs({ { "gd", "definition" }, { "gD", "declaration" } }) do
 		end
 	end, "LSP " .. method .. " (or local search)")
 end
+
+-- Exported for the optional plugin layer: it reuses the same project root and
+-- falls back to these implementations when fzf-lua is unavailable.
+return { project_root = project_root, find_file = find_file }

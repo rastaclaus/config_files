@@ -30,6 +30,17 @@ local function notify(message, level)
 	vim.notify(message, level or vim.log.levels.INFO)
 end
 
+local function open_quickfix()
+	local width = math.max(1, math.floor(vim.o.columns / 2))
+	if vim.fn.getqflist({ winid = 0 }).winid == 0 then
+		vim.cmd("botright vertical copen " .. width)
+	else
+		vim.cmd.copen()
+		vim.cmd("wincmd L")
+		vim.cmd("vertical resize " .. width)
+	end
+end
+
 local file_index
 local file_job
 local group = vim.api.nvim_create_augroup("NativeNavigation", { clear = true })
@@ -208,7 +219,7 @@ local function grep_project(pattern, root)
 		end
 		if vim.api.nvim_get_current_win() == win and vim.api.nvim_get_current_buf() == buf
 			and vim.api.nvim_get_mode().mode == "n" then
-			vim.cmd("botright copen")
+			open_quickfix()
 		else
 			notify(("Project grep: %d matches%s in quickfix"):format(#items, suffix))
 		end
@@ -248,13 +259,16 @@ map("<leader>fqq", function()
 end, "Find buffer diagnostics in location list")
 map("<leader>fqw", function()
 	vim.diagnostic.setqflist({ title = "Workspace diagnostics" })
+	if vim.fn.getqflist({ winid = 0 }).winid ~= 0 then
+		open_quickfix()
+	end
 end, "Find workspace diagnostics in quickfix")
 map("<leader>fqc", function()
 	local list = vim.fn.getqflist({ winid = 0, size = 0 })
 	if list.winid ~= 0 then
 		vim.cmd.cclose()
 	elseif list.size > 0 then
-		vim.cmd("botright copen")
+		open_quickfix()
 	else
 		notify("Quickfix list is empty")
 	end

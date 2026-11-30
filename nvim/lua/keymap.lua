@@ -53,7 +53,7 @@ vim.keymap.set("n", "<leader>pa", function()
 	local path = vim.fn.expand("%:p")
 	vim.fn.setreg("+", path)
 	print("file:", path)
-end)
+end, { desc = "Copy absolute file path" })
 
 -- Copy "path:line" (normal) or "path:start-end" (visual) for AI code-review.
 -- Путь относительный к git-репо, если файл в репо; иначе относительный к cwd.
@@ -70,16 +70,22 @@ local function copy_line_ref()
 	else
 		path = vim.fn.fnamemodify(path, ":~:.")
 	end
-	local ref
+	-- В visual-режиме метки '< и '> ещё не выставлены: маппинг вызывает
+	-- Lua-callback, а не открывает cmdline. Берём границы из "v" и ".".
+	local start_line, end_line
 	if vim.fn.mode():find("[vV\22]") then
-		local start_line = vim.fn.line("'<")
-		local end_line = vim.fn.line("'>")
-		ref = path .. ":" .. start_line
-		if end_line > start_line then
-			ref = ref .. "-" .. end_line
+		local a, b = vim.fn.getpos("v"), vim.fn.getpos(".")
+		start_line, end_line = a[2], b[2]
+		if end_line < start_line then
+			start_line, end_line = end_line, start_line
 		end
 	else
-		ref = path .. ":" .. vim.fn.line(".")
+		start_line = vim.fn.line(".")
+		end_line = start_line
+	end
+	local ref = path .. ":" .. start_line
+	if end_line > start_line then
+		ref = ref .. "-" .. end_line
 	end
 	vim.fn.setreg("+", ref)
 	print(ref)
@@ -88,9 +94,9 @@ end
 vim.keymap.set({ "n", "v" }, "<leader>pl", copy_line_ref, { desc = "Copy file:line (AI review ref)" })
 
 -- Terminal keymap
-vim.keymap.set("n", "<leader>tt", ":term<CR>", { noremap = true, silent = true, desc = "Toggle terminal" })
+vim.keymap.set("n", "<leader>tt", ":term<CR>", { noremap = true, silent = true, desc = "Open terminal" })
 vim.keymap.set("t", "<ESC><ESC>", "<C-\\><C-N>", { noremap = true, silent = true, desc = "Term normal mode" })
-vim.keymap.set("t", "<C-o>", "<C-\\><C-[>", { desc = "Terminal normal mode" })
+vim.keymap.set("t", "<C-o>", "<C-\\><C-n>", { desc = "Terminal normal mode" })
 
 -- Tabs keymap
 vim.keymap.set("n", "<leader>tn", ":tabnew<CR>", { desc = "New tab" })
@@ -138,7 +144,7 @@ local function close_tabs_left()
 end
 
 vim.keymap.set("n", "<leader>tO", open_file_in_tab, { desc = "Open file in new tab" })
-vim.keymap.set("n", "<leader>td", duplicate_tab, { desc = "Duplicate current tab" })
+vim.keymap.set("n", "<leader>td", duplicate_tab, { desc = "Open current buffer in new tab" })
 vim.keymap.set("n", "<leader>tr", close_tabs_right, { desc = "Close tabs to the right" })
 vim.keymap.set("n", "<leader>tL", close_tabs_left, { desc = "Close tabs to the left" })
 
@@ -169,12 +175,17 @@ vim.keymap.set("i", "<Tab>", function()
 	if vim.fn.pumvisible() == 1 then
 		return "<C-n>"
 	end
+	if vim.snippet.active({ direction = 1 }) then
+		return "<Cmd>lua vim.snippet.jump(1)<CR>"
+	end
 	return "<Tab>"
-end, { expr = true, desc = "Next completion item" })
+end, { expr = true, desc = "Next completion item / snippet jump" })
 vim.keymap.set("i", "<S-Tab>", function()
 	if vim.fn.pumvisible() == 1 then
 		return "<C-p>"
 	end
+	if vim.snippet.active({ direction = -1 }) then
+		return "<Cmd>lua vim.snippet.jump(-1)<CR>"
+	end
 	return "<S-Tab>"
-end, { expr = true, desc = "Previous completion item" })
-
+end, { expr = true, desc = "Previous completion item / snippet jump" })

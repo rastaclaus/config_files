@@ -16,7 +16,20 @@ vim.diagnostic.config({
 	},
 })
 
-vim.lsp.enable({ "lua_ls", "ruff", "ty", "gopls", "rust_analyzer", "jsonls", "yamlls", "dockerls" })
+vim.lsp.enable({
+	"lua_ls",
+	"ruff",
+	"ty",
+	"gopls",
+	"rust_analyzer",
+	"jsonls",
+	"yamlls",
+	"dockerls",
+	"bashls",
+	"marksman",
+	"texlab",
+	"tombi",
+})
 
 -- Builtin completion from LSP (Neovim >= 0.12): 'omnifunc' feeds completion,
 -- and completion.enable() adds snippet/import side effects on <C-y>.

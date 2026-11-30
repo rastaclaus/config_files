@@ -1,6 +1,15 @@
 require("which-key").setup({})
 
 require("which-key").add({
+	{ "<leader>b", group = "Buffers" },
+	{ "<leader>f", group = "Find", mode = "n" },
+	{ "<leader>g", group = "Git" },
+	{ "<leader>h", group = "Hunks" },
+	{ "<leader>l", group = "LSP / Format" },
+	{ "<leader>p", group = "Paths" },
+	{ "<leader>r", group = "Config" },
+	{ "<leader>s", group = "Splits" },
+	{ "<leader>t", group = "Tabs / Terminal" },
 	{ "<leader>v", group = "Review" },
 })
 

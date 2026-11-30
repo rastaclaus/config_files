@@ -50,13 +50,17 @@ vim.api.nvim_create_autocmd("FileType", {
 		"javascript",
 		"javascriptreact",
 		"json",
+		"jsonc",
 		"python",
 		"rust",
 		"toml",
 		"tsx",
 		"typescript",
 		"typescriptreact",
+		"vim",
+		"diff",
 		"yaml",
+		"yaml.*",
 	},
 	callback = function()
 		pcall(vim.treesitter.start)

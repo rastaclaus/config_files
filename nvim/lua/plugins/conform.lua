@@ -15,7 +15,10 @@ require("conform").setup({
 		python = { "ruff_format" },
 		go = { "gofmt" },
 		rust = { "rustfmt" },
-		toml = { "pyproject-fmt" },
+		toml = function(bufnr)
+			local name = vim.fs.basename(vim.api.nvim_buf_get_name(bufnr))
+			return name == "pyproject.toml" and { "pyproject-fmt" } or { "tombi" }
+		end,
 		sh = { "shfmt" },
 		bash = { "shfmt" },
 	},

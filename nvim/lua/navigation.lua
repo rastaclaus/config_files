@@ -1,0 +1,275 @@
+local map = function(lhs, rhs, desc)
+	vim.keymap.set("n", lhs, rhs, { desc = desc })
+end
+
+local project_markers = { ".git", { "Cargo.toml", "go.mod", "package.json", "pyproject.toml", "Makefile" } }
+local function project_root()
+	local cwd = vim.fn.getcwd()
+	local name = vim.api.nvim_buf_get_name(0)
+	local is_file = vim.bo.buftype == "" and vim.bo.filetype ~= "directory"
+		and name ~= "" and not name:match("^%a[%w+.-]*://")
+
+	-- Respect an explicit workspace on regular buffers. The built-in dir browser
+	-- sets :bcd itself, so use its directory as the starting point, not the root.
+	if vim.bo.filetype ~= "directory" and vim.fn.haslocaldir(-1, -1, 0) == 1 then
+		return cwd
+	end
+	local start = is_file and vim.fs.dirname(name) or cwd
+	return vim.fs.root(start, project_markers) or (vim.fs.relpath(cwd, start) and cwd or start)
+end
+
+local function notify(message, level)
+	vim.notify(message, level or vim.log.levels.INFO)
+end
+
+local file_index
+local file_job
+local group = vim.api.nvim_create_augroup("NativeNavigation", { clear = true })
+local file_command = "ProjectFile"
+
+local function is_file_prompt()
+	return vim.fn.getcmdtype() == ":" and vim.fn.getcmdline():match("^%s*" .. file_command .. "%s") ~= nil
+end
+
+local function refresh_files(root)
+	if file_job then
+		if file_job.root == root then
+			return
+		end
+		pcall(file_job.process.kill, file_job.process, 15)
+		file_job = nil
+	end
+	local function publish(files)
+		table.sort(files)
+		file_index = { root = root, files = files }
+	end
+	if vim.fn.executable("rg") == 0 then
+		-- Without ripgrep, keep the normal file-name completion available via :edit.
+		publish({})
+		notify("Project file index requires ripgrep (rg). Use :edit with filename completion instead.", vim.log.levels.WARN)
+		return
+	end
+	local job = { root = root }
+	local ok, process = pcall(vim.system, {
+		"rg", "--no-config", "--files", "--null", "--hidden", "-g", "!.git", ".",
+	}, { cwd = root }, vim.schedule_wrap(function(result)
+		if file_job ~= job then
+			return
+		end
+		file_job = nil
+		if result.code ~= 0 and result.code ~= 1 then
+			notify("Could not index project files: " .. vim.trim(result.stderr or ""), vim.log.levels.WARN)
+			return
+		end
+		local files = {}
+		-- NUL separates unusual names. The command line itself is single-line.
+		for file in (result.stdout or ""):gmatch("([^%z]+)%z") do
+			if not file:find("[\r\n]") then
+				files[#files + 1] = file:gsub("^%./", "")
+			end
+		end
+		publish(files)
+		if is_file_prompt() and project_root() == root then
+			vim.fn.wildtrigger()
+		end
+	end))
+	if ok then
+		job.process = process
+		file_job = job
+	else
+		notify("Could not start rg: " .. tostring(process), vim.log.levels.ERROR)
+	end
+end
+
+local function fuzzy_files(root, query, limit)
+	if not file_index or file_index.root ~= root then
+		return {}
+	elseif query == "" then
+		return vim.list_slice(file_index.files, 1, limit)
+	end
+	return vim.fn.matchfuzzy(file_index.files, query, { limit = limit })
+end
+
+vim.api.nvim_create_user_command(file_command, function(args)
+	local root = project_root()
+	local file = vim.fs.joinpath(root, args.args)
+	local stat = vim.uv.fs_stat(file)
+	if not stat or stat.type ~= "file" then
+		local matches = fuzzy_files(root, args.args, 2)
+		if #matches ~= 1 then
+			notify(#matches == 0 and "No project file: " .. args.args or "Select a file from the completion menu",
+				vim.log.levels.WARN)
+			return
+		end
+		file = vim.fs.joinpath(root, matches[1])
+	end
+	vim.api.nvim_cmd({ cmd = "edit", args = { file }, magic = { file = false, bar = false } }, {})
+end, {
+	nargs = "_",
+	complete = function(query)
+		local root = project_root()
+		if not file_index or file_index.root ~= root then
+			refresh_files(root)
+		end
+		return fuzzy_files(root, query, 100)
+	end,
+	desc = "Find a file relative to the project root",
+})
+
+vim.api.nvim_create_autocmd("CmdlineChanged", {
+	group = group,
+	pattern = ":",
+	callback = function()
+		if is_file_prompt() then
+			vim.fn.wildtrigger()
+		end
+	end,
+})
+
+local grep_job
+local grep_id = 0
+local function rg_value(value)
+	return value.text or vim.base64.decode(value.bytes)
+end
+
+local function grep_project(pattern, root)
+	if vim.fn.executable("rg") == 0 then
+		notify("Project grep requires ripgrep (rg)", vim.log.levels.WARN)
+		return
+	end
+
+	grep_id = grep_id + 1
+	local id = grep_id
+	if grep_job and not grep_job:is_closing() then
+		grep_job:kill(15)
+	end
+	local win = vim.api.nvim_get_current_win()
+	local buf = vim.api.nvim_get_current_buf()
+	-- Pass the regex as an argv element, and use JSON for paths, byte offsets
+	-- and non-UTF-8 data rather than trying to split colon-delimited output.
+	grep_job = vim.system({
+		"rg", "--no-config", "--json", "--smart-case", "--hidden", "-g", "!.git", "-e", pattern, "--", ".",
+	}, { cwd = root }, vim.schedule_wrap(function(result)
+		if id ~= grep_id then
+			return
+		end
+		grep_job = nil
+		if result.code == 1 then
+			notify("No project matches for " .. pattern)
+			return
+		elseif result.code ~= 0 then
+			local err = vim.trim(result.stderr or "")
+			notify(err ~= "" and err or ("ripgrep exited with code %d"):format(result.code), vim.log.levels.ERROR)
+			return
+		end
+
+		local items = {}
+		local limit = 10000
+		for line in (result.stdout or ""):gmatch("[^\n]+") do
+			local event = vim.json.decode(line)
+			if event.type == "match" then
+				local data = event.data
+				local filename = vim.fs.joinpath(root, (rg_value(data.path):gsub("^%./", "")))
+				local text = rg_value(data.lines):gsub("\r?\n$", "")
+				for _, match in ipairs(data.submatches) do
+					items[#items + 1] = { filename = filename, text = text, lnum = data.line_number, col = match.start + 1 }
+					if #items > limit then
+						break
+					end
+				end
+				if #items > limit then
+					break
+				end
+			end
+		end
+		if #items == 0 then
+			return
+		end
+		local suffix = ""
+		if #items > limit then
+			items[#items] = nil
+			suffix = (" (first %d matches)"):format(limit)
+		end
+		vim.fn.setqflist({}, " ", { title = ("Grep %s: %s%s"):format(root, pattern, suffix), items = items })
+		if vim.api.nvim_get_current_win() == win and vim.api.nvim_get_current_buf() == buf then
+			vim.cmd("botright copen")
+		else
+			notify(("Project grep: %d matches%s in quickfix"):format(#items, suffix))
+		end
+	end))
+end
+
+vim.api.nvim_create_user_command("GrepProject", function(args)
+	local root = project_root()
+	if args.args ~= "" then
+		grep_project(args.args, root)
+	else
+		vim.ui.input({ prompt = "Grep " .. root .. ": ", scope = "project" }, function(pattern)
+			if pattern and pattern ~= "" then
+				grep_project(pattern, root)
+			end
+		end)
+	end
+end, { nargs = "?", desc = "Search the project with ripgrep into quickfix" })
+
+map("<leader>ff", function()
+	if vim.fn.executable("rg") == 0 then
+		vim.api.nvim_feedkeys(vim.keycode(":edit <C-z>"), "n", false)
+		return
+	end
+	refresh_files(project_root())
+	vim.api.nvim_feedkeys(vim.keycode(":" .. file_command .. " <C-z>"), "n", false)
+end, "Find project file")
+map("<leader>fg", "<Cmd>GrepProject<CR>", "Grep project into quickfix")
+map("<leader>fb", ":buffer <C-z>", "Find buffer")
+map("<leader>fqq", function()
+	vim.diagnostic.setloclist({ title = "Buffer diagnostics" })
+end, "Find buffer diagnostics in location list")
+map("<leader>fqw", function()
+	vim.diagnostic.setqflist({ title = "Workspace diagnostics" })
+end, "Find workspace diagnostics in quickfix")
+map("<leader>fqc", function()
+	local list = vim.fn.getqflist({ winid = 0, size = 0 })
+	if list.winid ~= 0 then
+		vim.cmd.cclose()
+	elseif list.size > 0 then
+		vim.cmd("botright copen")
+	else
+		notify("Quickfix list is empty")
+	end
+end, "Toggle quickfix list")
+map("<leader>fql", function()
+	local list = vim.fn.getloclist(0, { winid = 0, size = 0 })
+	if list.winid ~= 0 then
+		vim.cmd.lclose()
+	elseif list.size > 0 then
+		vim.cmd.lopen()
+	else
+		notify("Location list is empty")
+	end
+end, "Toggle window location list")
+
+vim.api.nvim_create_autocmd("FileType", {
+	group = group,
+	pattern = "qf",
+	callback = function(event)
+		vim.keymap.set("n", "q", "<Cmd>close<CR>", { buf = event.buf, desc = "Close result list" })
+	end,
+})
+
+-- Native : completion accepts a path with <C-y> without executing the command.
+vim.keymap.set("c", "<C-x><C-f>", function()
+	return vim.fn.getcmdtype() == ":" and "<C-z>" or "<C-f>"
+end, { expr = true, desc = "Complete a file path in the command line" })
+
+-- Keep builtin gd/gD when no attached client handles the corresponding request.
+for _, jump in ipairs({ { "gd", "definition" }, { "gD", "declaration" } }) do
+	local lhs, method = unpack(jump)
+	map(lhs, function()
+		if #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/" .. method }) > 0 then
+			vim.lsp.buf[method]()
+		else
+			vim.cmd.normal({ vim.v.count1 .. lhs, bang = true })
+		end
+	end, "LSP " .. method .. " (or local search)")
+end

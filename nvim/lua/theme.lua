@@ -4,12 +4,10 @@
 -- wayland/theme-sync, но он требует сокета (`--listen`/serverstart), а бинарник
 -- nvim-ctrl в репозитории нигде не устанавливался — ветка молча не работала.
 -- Поэтому watcher живёт внутри Neovim: следим за каталогом state (а не за
--- файлом: так переживаем атомарную замену/rename) и переигрываем colorscheme.
---
--- gruvbox.nvim читает vim.o.background только в load() (OptionSet он не
--- слушает), поэтому после смены background нужен повторный :colorscheme.
+-- файлом: так переживаем атомарную замену/rename) и обновляем background.
 local M = {}
 
+local colorscheme = "retrobox"
 local dir = vim.fn.expand("~/.local/state/dotfiles")
 local file = dir .. "/background-mode"
 local debounce_ms = 80
@@ -29,8 +27,6 @@ function M.apply(mode)
 		return
 	end
 	vim.o.background = mode
-	-- vim.g.colors_name выставляет сам :colorscheme; fallback — наша тема.
-	vim.cmd.colorscheme(vim.g.colors_name or "gruvbox")
 end
 
 function M.start()
@@ -40,6 +36,7 @@ function M.start()
 	M.started = true
 
 	M.apply(read_mode())
+	vim.cmd.colorscheme(colorscheme)
 
 	local uv = vim.uv or vim.loop
 	M.timer = uv.new_timer()
@@ -53,9 +50,10 @@ function M.start()
 	end
 
 	M.handle = uv.new_fs_event()
-	local ok = pcall(uv.fs_event_start, M.handle, dir, {}, kick)
-	if not ok then
+	local ok, started = pcall(uv.fs_event_start, M.handle, dir, {}, kick)
+	if not ok or not started then
 		-- ФС без inotify (или watch на каталог не удался): опрашиваем файл.
+		M.handle:close()
 		M.handle = nil
 		M.poll = uv.new_fs_poll()
 		pcall(uv.fs_poll_start, M.poll, kick, file, 1000)

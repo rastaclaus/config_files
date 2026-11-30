@@ -111,9 +111,9 @@ Matty: нативный клиент Mattermost (Rust/GPUI), отдельног�
   клавиши — [kitty.md](kitty.md).
 - **Neovim.** `nvim/lua/theme.lua` следит за `~/.local/state/dotfiles` через
   `vim.uv.new_fs_event` (дебаунс 80 мс, fallback на `new_fs_poll`), поэтому уже
-  открытые редакторы переключаются без внешних бинарей и RPC-сокета. На
-  изменение ставит `vim.o.background` и заново `:colorscheme`: gruvbox.nvim
-  читает `background` только в `load()` и не слушает `OptionSet`.
+  открытые редакторы переключаются без внешних бинарей и RPC-сокета.
+  Меняется `vim.o.background`, а встроенная тема `retrobox` подхватывает
+  светлую или тёмную палитру.
 - **Fish.** `fish_variables` локален и не в git. Fisher-плагинов нет: `ctrl-r` —
   нативный history pager, поведение одинаково на десктопе и headless. Из fzf.fish
   остались два поиска без нативного аналога:

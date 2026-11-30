@@ -47,6 +47,7 @@ vim.keymap.set("v", ">", ">gv", { desc = "Indent right and reselect" })
 
 -- Quick file navigation
 vim.keymap.set("n", "<leader>rc", ":e ~/.config/nvim/init.lua<CR>", { desc = "Edit config" })
+vim.keymap.set("n", "<leader>e", "<Plug>(nvim-dir-up)", { desc = "Browse parent directory" })
 
 -- Copy Full File-Path
 vim.keymap.set("n", "<leader>pa", function()

@@ -6,7 +6,7 @@
 # MIME-типов (text/x-python -> text/plain).
 #
 # Что куда:
-#   * ссылки/вёб          firefox
+#   * ссылки/вёб          chromium-wayland
 #   * каталоги            yazi в kitty (обёртка applications/yazi.desktop;
 #                         в niri встроенного файлового менеджера нет)
 #   * архивы              Nautilus: yazi их не распаковывает, а Nautilus
@@ -24,18 +24,18 @@
 
 [Default Applications]
 # --- браузер ---
-text/html=firefox.desktop
-application/xhtml+xml=firefox.desktop
-x-scheme-handler/http=firefox.desktop
-x-scheme-handler/https=firefox.desktop
-x-scheme-handler/about=firefox.desktop
-x-scheme-handler/unknown=firefox.desktop
-x-scheme-handler/chrome=firefox.desktop
-application/x-extension-htm=firefox.desktop
-application/x-extension-html=firefox.desktop
-application/x-extension-shtml=firefox.desktop
-application/x-extension-xhtml=firefox.desktop
-application/x-extension-xht=firefox.desktop
+text/html=chromium-wayland.desktop
+application/xhtml+xml=chromium-wayland.desktop
+x-scheme-handler/http=chromium-wayland.desktop
+x-scheme-handler/https=chromium-wayland.desktop
+x-scheme-handler/about=chromium-wayland.desktop
+x-scheme-handler/unknown=chromium-wayland.desktop
+x-scheme-handler/chrome=chromium-wayland.desktop
+application/x-extension-htm=chromium-wayland.desktop
+application/x-extension-html=chromium-wayland.desktop
+application/x-extension-shtml=chromium-wayland.desktop
+application/x-extension-xhtml=chromium-wayland.desktop
+application/x-extension-xht=chromium-wayland.desktop
 
 # --- файловый менеджер ---
 inode/directory=yazi.desktop

@@ -77,8 +77,7 @@ if vim.env.SSH_TTY then
 end
 
 -- Folding settings
-vim.opt.foldmethod = "expr"                             -- Use expression for folding
-vim.opt.foldexpr = vim.treesitter.foldexpr              -- Treesitter folds (global, inherited by new windows)
+vim.opt.foldmethod = "manual"                           -- Tree-sitter folds where a folds query is available
 vim.opt.foldlevel = 99                                  -- Start with all folds open
 
 -- Split behavior

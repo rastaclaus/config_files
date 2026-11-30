@@ -254,7 +254,6 @@ echo 'QT_QPA_PLATFORMTHEME=gtk3' | sudo tee -a /etc/environment
 ./install/install.sh --no-packages   # только (пере)линковать конфиги
 ./install/install.sh --no-links      # только поставить пакеты
 ./install/install.sh --no-shell      # не менять login shell
-./install/install.sh --no-nvim       # без плагинов и парсеров
 ```
 
 Что делает установщик:
@@ -272,13 +271,12 @@ echo 'QT_QPA_PLATFORMTHEME=gtk3' | sudo tee -a /etc/environment
 5. делает fish login shell (`--no-shell` отключает) — GUI стартует из
    `fish/config.fish`, bash-login оставит чёрный TTY; убирает легаси
    fisher-плагины и переменные `WAYLAND_COMPOSITOR`/`background_mode`;
-6. применяет текущий режим darkman (`--no-packages` всё равно делает шаги 3-6);
-7. один раз запускает `nvim --headless`, чтобы собрать плагины и
-   treesitter-парсеры (`NVIM_TS_INSTALL_SYNC=1`; `--no-nvim` — пропустить).
-   Плагинами управляет `vim.pack.add()` в `nvim/lua/plugins.lua`, версии пинятся
-   в `nvim/nvim-pack-lock.json` (не в git) — см. [docs/nvim.md](docs/nvim.md).
-   Поиск по проекту и диагностика идут через quickfix и location list,
-   каталоги открывает встроенный `dir`. Для Git используется CLI.
+6. применяет текущий режим darkman (`--no-packages` всё равно делает шаги 3-6).
+
+Neovim не загружает сторонние плагины. Дополнительные грамматики Tree-sitter
+ставятся из `base.txt`, настройки языковых серверов хранятся в `nvim/lsp/`.
+Поиск по проекту и диагностика идут через quickfix и location list,
+каталоги открывает встроенный `dir`. См. [docs/nvim.md](docs/nvim.md).
 
 Профиль `headless` ставит только base + fish/редакторы: без GUI и Sway.
 Dev/DevOps-пакеты включаются на хост через `hosts/<host>/packages.txt`.

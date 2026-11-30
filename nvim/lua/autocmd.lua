@@ -29,7 +29,7 @@ local function apply_bigfile_options()
 		return
 	end
 	-- Runtime ftplugins (lua, markdown) start treesitter themselves, so stop
-	-- it explicitly instead of only relying on the guard in plugins/treesitter.lua.
+	-- it explicitly instead of only relying on the guard in lua/treesitter.lua.
 	pcall(vim.treesitter.stop, buf)
 	vim.wo.foldmethod = "manual"
 	if vim.b[buf].bigfile_full then

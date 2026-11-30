@@ -79,6 +79,10 @@ uv                          # быстрый менеджер Python-пакет�
 pyenv                       # управление версиями Python
 luarocks                    # менеджер пакетов Lua
 tree-sitter                 # библиотека инкрементального парсинга
+tree-sitter-bash            # системная грамматика Bash для Neovim
+tree-sitter-javascript      # системная грамматика JavaScript и запросы
+tree-sitter-python          # системная грамматика Python и запросы
+tree-sitter-rust            # системная грамматика Rust для Neovim
 
 # --- cli helpers ---
 glow                        # рендер Markdown в терминале

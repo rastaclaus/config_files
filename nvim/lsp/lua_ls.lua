@@ -1,18 +1,17 @@
+-- Adapted from neovim/nvim-lspconfig. See README.md and LICENSE.md.
+---@type vim.lsp.Config
 return {
 	cmd = { "lua-language-server" },
 	filetypes = { "lua" },
 	root_markers = {
-		".luarc.json",
-		".luarc.jsonc",
-		".luacheckrc",
-		".stylua.toml",
-		"stylua.toml",
-		"selene.toml",
-		"selene.yml",
+		{ ".emmyrc.json", ".luarc.json", ".luarc.jsonc" },
+		{ ".luacheckrc", ".stylua.toml", "stylua.toml", "selene.toml", "selene.yml" },
 		".git",
 	},
 	settings = {
 		Lua = {
+			codeLens = { enable = true },
+			hint = { enable = true, semicolon = "Disable" },
 			workspace = {
 				library = vim.api.nvim_get_runtime_file("", true),
 			},

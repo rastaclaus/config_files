@@ -20,7 +20,7 @@ MIME-типы**: `text/x-python` → `text/plain`. Благодаря насле
 
 | тип | приложение | почему |
 |---|---|---|
-| `x-scheme-handler/http`, `https`, `about`, `unknown`, `text/html` | `firefox.desktop` | основной браузер; раньше `about`/`unknown` уходили в Chromium |
+| `x-scheme-handler/http`, `https`, `about`, `unknown`, `text/html` | `chromium-wayland.desktop` | основной браузер; раньше `about`/`unknown` уходили в Chromium |
 | `inode/directory` | `yazi.desktop` | в niri **нет** встроенного файлового менеджера; yazi уже стоит из base-манифеста |
 | архивы | `org.gnome.Nautilus.desktop` | yazi архивы не распаковывает; Nautilus и так стоит зависимостью `xdg-desktop-portal-gnome` |
 | `text/plain` и код | `org.neovim.nvim.desktop` | обёртка из `applications/`, запускает `kitty nvim %F` |
@@ -73,7 +73,7 @@ sudo pacman -S eog
 ## Проверка
 
 ```sh
-xdg-settings get default-web-browser      # firefox.desktop
+xdg-settings get default-web-browser      # chromium-wayland.desktop
 xdg-mime query default inode/directory    # org.gnome.Nautilus.desktop
 gio mime text/x-python                    # с наследованием типов
 gio mime image/png

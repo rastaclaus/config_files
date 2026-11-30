@@ -151,7 +151,7 @@ Ozone/Wayland-флаги, `chromium-proxy` — ещё `socks5://localhost:2080` 
 
 | что | чем |
 |---|---|
-| ссылки, `text/html` | firefox (для CLI ещё `BROWSER=firefox`) |
+| ссылки, `text/html` | chromium (для CLI ещё `BROWSER=chromium`) |
 | каталоги | yazi в kitty (в niri встроенного файлового менеджера нет) |
 | архивы | Nautilus (yazi их не распаковывает) |
 | текст и код | Neovim в kitty — обёртка `applications/org.neovim.nvim.desktop` |

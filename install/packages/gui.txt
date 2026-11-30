@@ -25,10 +25,8 @@ rofi                         # лаунчер и меню (конфиг rofi/)
 rofi-emoji                   # плагин эмодзи для rofi
 
 # --- browser ---
-# Оба объявлены явно: на chromium ссылаются обёртки из applications/
-# (chromium-{wayland,proxy}); firefox — основной браузер.
+# (chromium-{wayland,proxy}); chromium — основной браузер.
 chromium                     # браузер (обёртки Wayland/прокси в applications/)
-firefox                      # браузер
 
 # --- офис / документы / медиа ---
 # Каталоги по умолчанию открывает yazi из base.txt (см. mimeapps.list);

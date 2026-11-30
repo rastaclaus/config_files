@@ -236,8 +236,8 @@ if [[ "$declared_profile" == "gui" ]]; then
         [[ "$got" == "$2" ]] && ok "default $1 = $2" ||
             bad "default $1 = '${got:-none}', expected $2"
     }
-    check_default text/html firefox.desktop
-    check_default x-scheme-handler/https firefox.desktop
+    check_default text/html chromium-wayland.desktop
+    check_default x-scheme-handler/https chromium-wayland.desktop
     check_default inode/directory yazi.desktop
     check_default application/zip org.gnome.Nautilus.desktop
     check_default text/plain org.neovim.nvim.desktop

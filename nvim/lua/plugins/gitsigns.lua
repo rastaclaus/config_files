@@ -30,11 +30,25 @@ local function pick_base(buf)
 		return
 	end
 	vim.list_extend(refs, vim.split(result.stdout, "\n", { trimempty = true }))
+	local commits = vim.system(
+		{ "git", "log", "--all", "--no-show-signature", "-n", "200", "--format=%H%x09%h%x09%s" },
+		{ cwd = root, text = true }
+	):wait(1000)
+	local revisions = {}
+	if commits.code == 0 then
+		for sha, short, subject in commits.stdout:gmatch("(%x+)\t(%x+)\t([^\n]*)\n") do
+			local label = vim.trim(short .. "  " .. subject:gsub("%c", " "))
+			refs[#refs + 1] = label
+			revisions[label] = sha
+		end
+	else
+		vim.notify("Could not list Git commits; showing refs only", vim.log.levels.WARN)
+	end
 	require("plugins.picker").get().fzf_exec(refs, {
 		prompt = "Git base> ",
 		actions = {
 			enter = function(selected)
-				local ref = selected[1]
+				local ref = revisions[selected[1]] or selected[1]
 				if not ref or not vim.api.nvim_win_is_valid(win) or vim.api.nvim_win_get_buf(win) ~= buf then
 					return
 				end

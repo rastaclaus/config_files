@@ -25,7 +25,14 @@ function M.setup()
 		return
 	end
 
-	wk.setup({ preset = "modern" })
+	wk.setup({
+		preset = "modern",
+		-- Auto triggers cover every mode by default, operator-pending ("o")
+		-- included. There they open the popup with motion hints as soon as
+		-- d/y/c is pressed and the motion is not typed yet, which reads as
+		-- lag in normal editing. Hints stay on <Leader>, g, z and <C-w>.
+		triggers = { { "<auto>", mode = "nixs" } },
+	})
 	wk.add(groups)
 
 	vim.keymap.set("n", "<leader>?", function()

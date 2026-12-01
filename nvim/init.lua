@@ -1,6 +1,8 @@
 vim.g.loaded_node_provider = 0
 vim.g.loaded_perl_provider = 0
 
+-- First: it has to be on before anything prints, so early messages use it.
+require("ui2")
 require("options")
 require("treesitter")
 require("keymap")

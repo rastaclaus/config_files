@@ -4,6 +4,10 @@ vim.opt.relativenumber = true                      -- Relative line numbers
 vim.opt.wrap = false                               -- Don't wrap lines
 vim.opt.scrolloff = 10                             -- Keep 10 lines above/below cursor
 vim.opt.sidescrolloff = 8                          -- Keep 8 columns left/right of cursor
+-- No permanent message row: with ui2 the cmdline and messages are drawn over the
+-- bottom lines only while they are in use, so the buffer gets the whole screen.
+-- The mode showmode used to report is shown by statusline.lua instead.
+vim.opt.cmdheight = 0
 
 -- Indentation
 vim.opt.tabstop = 2                                -- Tab width

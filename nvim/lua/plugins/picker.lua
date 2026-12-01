@@ -14,8 +14,12 @@ local function project_cwd()
 		or start
 end
 
-local function load()
-	local fzf = require("fzf-lua")
+local fzf
+function M.get()
+	if fzf then
+		return fzf
+	end
+	fzf = require("fzf-lua")
 	fzf.setup({
 		defaults = { file_icons = false, git_icons = false, color_icons = false },
 		files = { cmd = "rg --no-config --files --hidden --glob '!.git'" },
@@ -29,7 +33,6 @@ function M.setup()
 		vim.notify("fzf-lua requires fzf and rg", vim.log.levels.WARN)
 		return
 	end
-	local fzf
 	for _, picker in ipairs({
 		{ "ff", "files", "Find project file", true },
 		{ "fg", "live_grep", "Live grep project", true },
@@ -40,8 +43,7 @@ function M.setup()
 	}) do
 		local key, name, desc, project = unpack(picker)
 		vim.keymap.set("n", "<leader>" .. key, function()
-			fzf = fzf or load()
-			fzf[name](project and { cwd = project_cwd() } or nil)
+			M.get()[name](project and { cwd = project_cwd() } or nil)
 		end, { desc = desc })
 	end
 end

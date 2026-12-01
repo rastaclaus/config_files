@@ -4,6 +4,54 @@ local signs = {
 	topdelete = { text = "‾" }, changedelete = { text = "~" }, untracked = { text = "┆" },
 }
 
+local function diff()
+	gs.diffthis(nil, { vertical = true })
+end
+
+local function pick_base(buf)
+	local win = vim.api.nvim_get_current_win()
+	local root = (vim.b[buf].gitsigns_status_dict or {}).root
+	if not root then
+		return
+	end
+	if vim.fn.executable("fzf") == 0 then
+		vim.notify("Git base picker requires fzf", vim.log.levels.WARN)
+		return
+	end
+	local index = "[index]"
+	local refs = { index, "HEAD" }
+	local result = vim.system(
+		{ "git", "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes", "refs/tags" },
+		{ cwd = root, text = true }
+	):wait(1000)
+	if result.code ~= 0 then
+		local message = vim.trim(result.stderr or "")
+		vim.notify(message ~= "" and message or "Could not list Git refs", vim.log.levels.ERROR)
+		return
+	end
+	vim.list_extend(refs, vim.split(result.stdout, "\n", { trimempty = true }))
+	require("plugins.picker").get().fzf_exec(refs, {
+		prompt = "Git base> ",
+		actions = {
+			enter = function(selected)
+				local ref = selected[1]
+				if not ref or not vim.api.nvim_win_is_valid(win) or vim.api.nvim_win_get_buf(win) ~= buf then
+					return
+				end
+				vim.api.nvim_win_call(win, function()
+					gs.change_base(ref ~= index and ref or nil, false, function(err)
+						if err then
+							vim.notify(tostring(err), vim.log.levels.ERROR)
+						elseif vim.api.nvim_get_current_win() == win and vim.api.nvim_get_current_buf() == buf then
+							diff()
+						end
+					end)
+				end)
+			end,
+		},
+	})
+end
+
 gs.setup({
 	signs = signs,
 	signs_staged = signs,
@@ -26,6 +74,10 @@ gs.setup({
 		map("n", "<leader>hS", gs.stage_buffer, "Stage buffer")
 		map("n", "<leader>hR", gs.reset_buffer, "Reset buffer")
 		map("n", "<leader>hp", gs.preview_hunk, "Preview hunk")
+		map("n", "<leader>hd", diff, "Diff against current Git base")
+		map("n", "<leader>hD", function()
+			pick_base(buf)
+		end, "Choose Git base and open diff")
 		map("n", "<leader>hb", function()
 			gs.blame_line({ full = true })
 		end, "Blame line")

@@ -12,6 +12,38 @@ local dir = vim.fn.expand("~/.local/state/dotfiles")
 local file = dir .. "/background-mode"
 local debounce_ms = 80
 
+-- vim.pack uses diagnostic and diff groups whose default colors are hard to
+-- read on light retrobox. Remap them only in the confirmation window.
+local pack_colors = {
+	Added = "#386100",
+	Removed = "#9d0006",
+	DiagnosticError = "#9d0006",
+	DiagnosticWarn = "#8f5200",
+	DiagnosticInfo = "#005f87",
+	DiagnosticHint = "#62564c",
+}
+
+local function setup_pack_highlights()
+	local remap = {}
+	for group in pairs(pack_colors) do
+		remap[group] = "PackReview" .. group
+	end
+	vim.api.nvim_create_autocmd("FileType", {
+		pattern = "nvim-pack",
+		callback = function()
+			vim.opt_local.winhighlight:append(remap)
+		end,
+	})
+	vim.api.nvim_create_autocmd("ColorScheme", {
+		callback = function()
+			local light_retrobox = vim.g.colors_name == colorscheme and vim.o.background == "light"
+			for group, color in pairs(pack_colors) do
+				vim.api.nvim_set_hl(0, remap[group], light_retrobox and { fg = color } or { link = group })
+			end
+		end,
+	})
+end
+
 local function read_mode()
 	local f = io.open(file, "r")
 	if not f then
@@ -35,6 +67,7 @@ function M.start()
 	end
 	M.started = true
 
+	setup_pack_highlights()
 	M.apply(read_mode())
 	vim.cmd.colorscheme(colorscheme)
 

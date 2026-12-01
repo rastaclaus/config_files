@@ -44,6 +44,34 @@ local function setup_pack_highlights()
 	})
 end
 
+local function setup_diff_highlights()
+	vim.api.nvim_create_autocmd("ColorScheme", {
+		pattern = colorscheme,
+		callback = function()
+			if vim.o.background ~= "light" then
+				return
+			end
+			-- Warm line backgrounds leave syntax colors intact. Stronger accents
+			-- distinguish the actual edits within a line.
+			local groups = {
+				DiffAdd = { bg = "#d3dfa9" },
+				DiffChange = { bg = "#ead4a0" },
+				DiffDelete = { bg = "#e4bd95", fg = "#523421" },
+				DiffText = { bg = "#c98e59", fg = "#29180b", bold = true },
+				DiffTextAdd = { bg = "#a8be72", fg = "#20290e", bold = true },
+				GitSignsAddPreview = { link = "DiffAdd" },
+				GitSignsDeletePreview = { link = "DiffDelete" },
+				GitSignsAddInline = { link = "DiffTextAdd" },
+				GitSignsChangeInline = { link = "DiffText" },
+				GitSignsDeleteInline = { link = "DiffText" },
+			}
+			for group, hl in pairs(groups) do
+				vim.api.nvim_set_hl(0, group, hl)
+			end
+		end,
+	})
+end
+
 local function read_mode()
 	local f = io.open(file, "r")
 	if not f then
@@ -68,6 +96,7 @@ function M.start()
 	M.started = true
 
 	setup_pack_highlights()
+	setup_diff_highlights()
 	M.apply(read_mode())
 	vim.cmd.colorscheme(colorscheme)
 

@@ -8,12 +8,7 @@ require("treesitter")
 require("keymap")
 require("navigation")
 require("autocmd")
-require("format")
 require("lsp_config")
 require("theme").start()
--- After the colorscheme: the mode badge copies colors from it.
-if ui2.enabled then
-	require("statusline").setup()
-end
--- Optional layer (vim.pack): picker maps override the native ones last.
+require("statusline").setup(ui2.enabled)
 require("plugins")

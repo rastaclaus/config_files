@@ -74,19 +74,32 @@ local function badge()
 	return ("%%#%s# %-7s %%*"):format(group, label)
 end
 
-local function apply()
-	vim.o.statusline = table.concat({
-		badge(),
-		"%<",
-		"%f%h%m%r%w",
-		"%=",
-		"%-14.(%l,%c%V%) %P",
-	})
+function M.git()
+	local status = vim.b.gitsigns_status_dict
+	if not status or not status.head or status.head == "" then
+		return ""
+	end
+	local parts = { status.head }
+	for _, item in ipairs({ { "added", "+" }, { "changed", "~" }, { "removed", "-" } }) do
+		local count = status[item[1]] or 0
+		if count > 0 then
+			parts[#parts + 1] = item[2] .. count
+		end
+	end
+	return "  " .. table.concat(parts, " ")
 end
 
-function M.setup()
-	define()
+function M.setup(show_mode)
+	local function apply()
+		vim.o.statusline = (show_mode and badge() or "")
+			.. [[%<%f%h%m%r%w%{v:lua.require'statusline'.git()}%=%-14.(%l,%c%V%) %P]]
+	end
+
 	apply()
+	if not show_mode then
+		return
+	end
+	define()
 
 	local group = vim.api.nvim_create_augroup("Statusline", { clear = true })
 	vim.api.nvim_create_autocmd("ModeChanged", { group = group, callback = apply })

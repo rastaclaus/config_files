@@ -1,7 +1,7 @@
 -- which-key: popup with the next keys while typing a prefix.
 --
 -- Descriptions of individual mappings come from their `desc` fields in
--- lua/keymap.lua, lua/navigation.lua and lua/format.lua; only the group labels
+-- lua/keymap.lua and lua/navigation.lua; only the group labels
 -- for multi-key prefixes are declared here.
 local M = {}
 
@@ -10,6 +10,7 @@ local groups = {
 	{ "<leader>f", group = "find" },
 	{ "<leader>fq", group = "lists" },
 	{ "<leader>g", group = "git" },
+	{ "<leader>h", group = "git hunks" },
 	{ "<leader>l", group = "lsp" },
 	{ "<leader>ls", group = "server" },
 	{ "<leader>p", group = "paths" },

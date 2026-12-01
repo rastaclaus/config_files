@@ -273,10 +273,11 @@ echo 'QT_QPA_PLATFORMTHEME=gtk3' | sudo tee -a /etc/environment
    fisher-плагины и переменные `WAYLAND_COMPOSITOR`/`background_mode`;
 6. применяет текущий режим darkman (`--no-packages` всё равно делает шаги 3-6).
 
-Neovim не загружает сторонние плагины. Дополнительные грамматики Tree-sitter
-ставятся из `base.txt`, настройки языковых серверов хранятся в `nvim/lsp/`.
-Поиск по проекту и диагностика идут через quickfix и location list,
-каталоги открывает встроенный `dir`. См. [docs/nvim.md](docs/nvim.md).
+Neovim подключает плагины через `vim.pack`: поиск через fzf-lua, каталоги
+через Oil, изменения Git через Gitsigns, а также which-key, nvim-autopairs
+и nvim-surround. Quickfix, location list и LSP остаются штатными.
+Дополнительные грамматики Tree-sitter ставятся из `base.txt`, настройки
+языковых серверов хранятся в `nvim/lsp/`. См. [docs/nvim.md](docs/nvim.md).
 
 Профиль `headless` ставит только base + fish/редакторы: без GUI и Sway.
 Dev/DevOps-пакеты включаются на хост через `hosts/<host>/packages.txt`.
@@ -373,6 +374,6 @@ cp vpn/local.env.example vpn/local.env   # заполнить, chmod 600
 | [docs/wezterm.md](docs/wezterm.md) | wezterm: авто-тема без хука, вкладки, phys-биндинги, персистентный SSH-mux |
 | [docs/theme.md](docs/theme.md) | state-каталог, хуки, Matty, обои, per-app поведение |
 | [docs/niri.md](docs/niri.md) | шпаргалка niri: модель окон, биндинги, визуал, диагностика |
-| [docs/nvim.md](docs/nvim.md) | поиск, quickfix, Git без плагинов и автодополнение в редакторе |
+| [docs/nvim.md](docs/nvim.md) | поиск, quickfix, Oil, Git и автодополнение в редакторе |
 | [docs/mime.md](docs/mime.md) | XDG-умолчания: браузер, файловый менеджер, Neovim, zathura, imv |
 | [vpn/README.md](vpn/README.md) | скелет OpenVPN и его переменные |

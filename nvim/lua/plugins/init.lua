@@ -1,9 +1,3 @@
--- Optional plugin layer, installed with the builtin vim.pack (Neovim >= 0.12).
---
--- Nothing here is required for the config to work: lua/navigation.lua keeps the
--- native :ProjectFile / :GrepProject commands, and the picker module overrides
--- the <leader>f* maps only after fzf-lua has loaded successfully.
--- Set NVIM_NO_PLUGINS=1 to skip the layer entirely (debugging, minimal boots).
 if vim.env.NVIM_NO_PLUGINS then
 	return
 end
@@ -20,6 +14,8 @@ local ok, err = pcall(vim.pack.add, {
 	-- since then, so track the branch and let the lock file pin the revision.
 	{ src = gh("windwp/nvim-autopairs") },
 	{ src = gh("kylechui/nvim-surround"), version = vim.version.range("4") },
+	{ src = gh("stevearc/oil.nvim") },
+	{ src = gh("lewis6991/gitsigns.nvim") },
 }, { confirm = false })
 
 if not ok then
@@ -31,3 +27,5 @@ require("plugins.picker").setup()
 require("plugins.hints").setup()
 require("plugins.autopairs").setup()
 require("plugins.surround").setup()
+require("plugins.oil")
+require("plugins.gitsigns")

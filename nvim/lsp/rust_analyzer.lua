@@ -73,36 +73,11 @@ local function root_dir(bufnr, on_dir)
 	end)
 end
 
-local function run_single(command)
-	local args = command.arguments[1].args
-	local cmd = { "cargo", unpack(args.cargoArgs) }
-	if args.executableArgs and #args.executableArgs > 0 then
-		vim.list_extend(cmd, { "--", unpack(args.executableArgs) })
-	end
-	vim.system(cmd, { cwd = args.cwd, env = args.environment, text = true }, function(result)
-		vim.schedule(function()
-			if result.code == 0 then
-				vim.notify(result.stdout, vim.log.levels.INFO)
-			else
-				vim.notify(result.stderr, vim.log.levels.ERROR)
-			end
-		end)
-	end)
-end
-
 ---@type vim.lsp.Config
 return {
 	cmd = { "rust-analyzer" },
 	filetypes = { "rust" },
 	root_dir = root_dir,
-	capabilities = {
-		experimental = {
-			serverStatusNotification = true,
-			commands = {
-				commands = { "rust-analyzer.showReferences", "rust-analyzer.runSingle", "rust-analyzer.debugSingle" },
-			},
-		},
-	},
 	settings = {
 		["rust-analyzer"] = {
 			imports = {
@@ -114,31 +89,14 @@ return {
 			check = {
 				command = "clippy",
 			},
-			inlayHints = {
-				lifetimeElisionHints = { enable = "always" },
-			},
 			cargo = {
 				features = "all",
-			},
-			lens = {
-				debug = { enable = true },
-				enable = true,
-				implementations = { enable = true },
-				references = {
-					adt = { enable = true },
-					enumVariant = { enable = true },
-					method = { enable = true },
-					trait = { enable = true },
-				},
-				run = { enable = true },
-				updateTest = { enable = true },
 			},
 		},
 	},
 	before_init = function(params, config)
 		-- Rust Analyzer expects its settings in initializationOptions as well.
 		params.initializationOptions = vim.tbl_get(config, "settings", "rust-analyzer")
-		vim.lsp.commands["rust-analyzer.runSingle"] = run_single
 	end,
 	on_attach = function(_, bufnr)
 		vim.api.nvim_buf_create_user_command(bufnr, "LspCargoReload", function()

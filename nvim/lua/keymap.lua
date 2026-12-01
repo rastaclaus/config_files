@@ -96,7 +96,6 @@ vim.keymap.set({ "n", "v" }, "<leader>pl", copy_line_ref, { desc = "Copy file:li
 
 -- Terminal keymap
 vim.keymap.set("n", "<leader>tt", ":term<CR>", { noremap = true, silent = true, desc = "Open terminal" })
-vim.keymap.set("t", "<ESC><ESC>", "<C-\\><C-N>", { noremap = true, silent = true, desc = "Term normal mode" })
 vim.keymap.set("t", "<C-o>", "<C-\\><C-n>", { desc = "Terminal normal mode" })
 
 -- Tabs keymap
@@ -110,7 +109,7 @@ vim.keymap.set("n", "<leader>t<", ":tabmove -1<CR>", { desc = "Move tab left" })
 local function open_file_in_tab()
 	vim.ui.input({ prompt = "File to open in new tab: ", completion = "file" }, function(input)
 		if input and input ~= "" then
-			vim.cmd("tabnew " .. input)
+			vim.api.nvim_cmd({ cmd = "tabnew", args = { input }, magic = { file = false, bar = false } }, {})
 		end
 	end)
 end
@@ -119,7 +118,7 @@ end
 local function duplicate_tab()
 	local current_file = vim.fn.expand("%:p")
 	if current_file ~= "" then
-		vim.cmd("tabnew " .. current_file)
+		vim.api.nvim_cmd({ cmd = "tabnew", args = { current_file }, magic = { file = false, bar = false } }, {})
 	else
 		vim.cmd("tabnew")
 	end
@@ -163,10 +162,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	end,
 })
 -- Builtin completion (Neovim >= 0.12): <C-Space> triggers LSP completion,
--- falls back to 'omnifunc'/buffer completion when no server is attached.
+-- falls back to buffer completion when no completion server is attached.
 -- <C-y> accepts, <C-e> cancels, <C-n>/<C-p> (or <Tab>/<S-Tab>) navigate.
 vim.keymap.set("i", "<C-Space>", function()
-	if #vim.lsp.get_clients({ bufnr = 0 }) > 0 then
+	if #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/completion" }) > 0 then
 		vim.lsp.completion.get()
 	else
 		vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<C-n>", true, false, true), "n", false)

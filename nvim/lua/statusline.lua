@@ -71,7 +71,7 @@ local function badge()
 	local mode = vim.api.nvim_get_mode().mode:gsub("^ni", "")
 	local label = labels[mode] or mode:upper()
 	local group = palette[label] and group_name(label) or "StatusLine"
-	return ("%%#%s# %-7s "):format(group, label)
+	return ("%%#%s# %-7s %%*"):format(group, label)
 end
 
 local function apply()

@@ -64,9 +64,11 @@ local function find_environments(client, bufnr)
 end
 
 local function change_environment(client, bufnr)
-	local pos = vim.api.nvim_win_get_cursor(0)
+	local params = vim.lsp.util.make_position_params(0, client.offset_encoding)
 	vim.ui.input({ prompt = "New environment name: " }, function(input)
-		if not input or input == "" then
+		if input == nil then
+			return
+		elseif input == "" then
 			return vim.notify("No environment name provided", vim.log.levels.WARN)
 		end
 		client:exec_cmd({
@@ -74,9 +76,9 @@ local function change_environment(client, bufnr)
 			command = "texlab.changeEnvironment",
 			arguments = {
 				{
-					textDocument = { uri = vim.uri.from_buf(bufnr) },
-					position = { line = pos[1] - 1, character = pos[2] },
-					newName = tostring(input),
+					textDocument = params.textDocument,
+					position = params.position,
+					newName = input,
 				},
 			},
 		}, { bufnr = bufnr })

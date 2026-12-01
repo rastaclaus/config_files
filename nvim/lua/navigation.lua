@@ -45,14 +45,26 @@ local file_index
 local file_job
 local group = vim.api.nvim_create_augroup("NativeNavigation", { clear = true })
 local file_command = "ProjectFile"
+local file_generation = 0
+
+-- Reuse the index while typing, but rescan on the next prompt so changes made
+-- outside this Neovim instance (including to ignore rules) are picked up.
+vim.api.nvim_create_autocmd("CmdlineEnter", {
+	group = group,
+	pattern = ":",
+	callback = function()
+		file_generation = file_generation + 1
+	end,
+})
 
 local function is_file_prompt()
 	return vim.fn.getcmdtype() == ":" and vim.fn.getcmdline():match("^%s*" .. file_command .. "%s") ~= nil
 end
 
 local function refresh_files(root)
+	local generation = file_generation
 	if file_job then
-		if file_job.root == root then
+		if file_job.root == root and file_job.generation == generation then
 			return
 		end
 		pcall(file_job.process.kill, file_job.process, 15)
@@ -60,7 +72,7 @@ local function refresh_files(root)
 	end
 	local function publish(files)
 		table.sort(files)
-		file_index = { root = root, files = files }
+		file_index = { root = root, generation = generation, files = files }
 	end
 	if vim.fn.executable("rg") == 0 then
 		-- Without ripgrep, keep the normal file-name completion available via :edit.
@@ -68,7 +80,7 @@ local function refresh_files(root)
 		notify("Project file index requires ripgrep (rg). Use :edit with filename completion instead.", vim.log.levels.WARN)
 		return
 	end
-	local job = { root = root }
+	local job = { root = root, generation = generation }
 	local ok, process = pcall(vim.system, {
 		"rg", "--no-config", "--files", "--null", "--hidden", "-g", "!.git", ".",
 	}, { cwd = root }, vim.schedule_wrap(function(result)
@@ -76,6 +88,9 @@ local function refresh_files(root)
 			return
 		end
 		file_job = nil
+		if generation ~= file_generation then
+			return
+		end
 		if result.code ~= 0 and result.code ~= 1 then
 			notify("Could not index project files: " .. vim.trim(result.stderr or ""), vim.log.levels.WARN)
 			return
@@ -100,8 +115,12 @@ local function refresh_files(root)
 	end
 end
 
+local function has_file_index(root)
+	return file_index and file_index.root == root and file_index.generation == file_generation
+end
+
 local function fuzzy_files(root, query, limit)
-	if not file_index or file_index.root ~= root then
+	if not has_file_index(root) then
 		return {}
 	elseif query == "" then
 		return vim.list_slice(file_index.files, 1, limit)
@@ -121,13 +140,18 @@ vim.api.nvim_create_user_command(file_command, function(args)
 			return
 		end
 		file = vim.fs.joinpath(root, matches[1])
+		stat = vim.uv.fs_stat(file)
+		if not stat or stat.type ~= "file" then
+			notify("Project file no longer exists: " .. matches[1], vim.log.levels.WARN)
+			return
+		end
 	end
 	vim.api.nvim_cmd({ cmd = "edit", args = { file }, magic = { file = false, bar = false } }, {})
 end, {
 	nargs = "_",
 	complete = function(query)
 		local root = project_root()
-		if not file_index or file_index.root ~= root then
+		if not has_file_index(root) then
 			refresh_files(root)
 		end
 		return fuzzy_files(root, query, 100)
@@ -240,12 +264,13 @@ local function find_file()
 		vim.api.nvim_feedkeys(vim.keycode(":edit <C-z>"), "in", false)
 		return
 	end
-	refresh_files(project_root())
 	vim.api.nvim_feedkeys(vim.keycode(":" .. file_command .. " <C-z>"), "in", false)
 end
 
 map("<leader>ff", find_file, "Find project file")
-map("<leader>fg", "<Cmd>GrepProject<CR>", "Grep project into quickfix")
+for _, lhs in ipairs({ "<leader>fg", "<leader>fG" }) do
+	map(lhs, "<Cmd>GrepProject<CR>", "Grep project into quickfix")
+end
 map("<leader>fb", ":buffer <C-z>", "Find buffer")
 map("<leader>fqq", function()
 	vim.diagnostic.setloclist({ title = "Buffer diagnostics" })

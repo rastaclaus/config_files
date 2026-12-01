@@ -37,7 +37,7 @@ function M.setup()
 
 	vim.keymap.set("n", "<leader>?", function()
 		wk.show({ global = false })
-	end, { desc = "All keymaps" })
+	end, { desc = "Buffer-local keymaps" })
 end
 
 return M

@@ -6,43 +6,114 @@ local augroup = vim.api.nvim_create_augroup("UserConfig", {})
 -- logs and generated JSON.
 local BIGFILE_HIGHLIGHT = 1.5 * 1024 * 1024
 local BIGFILE_FULL = 10 * 1024 * 1024
+local bigfile_options = {}
 
 vim.api.nvim_create_autocmd("BufReadPre", {
 	group = augroup,
 	callback = function(args)
+		local buf = args.buf
 		local size = vim.fn.getfsize(args.file)
-		if size <= 0 then
-			return
-		end
-		if size >= BIGFILE_HIGHLIGHT then
-			vim.b[args.buf].bigfile = true
-		end
-		if size >= BIGFILE_FULL then
-			vim.b[args.buf].bigfile_full = true
+		vim.b[buf].bigfile = size >= BIGFILE_HIGHLIGHT or nil
+		vim.b[buf].bigfile_full = size >= BIGFILE_FULL or nil
+		local saved = bigfile_options[buf]
+		if vim.b[buf].bigfile_full then
+			saved = saved or { windows = {} }
+			bigfile_options[buf] = saved
+			if saved.undofile == nil then
+				saved.undofile = vim.bo[buf].undofile
+			end
+			vim.bo[buf].undofile = false
+		elseif saved and saved.undofile ~= nil then
+			-- Set this before Neovim reads persistent undo for the new contents.
+			vim.bo[buf].undofile = saved.undofile
+			saved.undofile = nil
 		end
 	end,
 })
 
-local function apply_bigfile_options()
-	local buf = vim.api.nvim_get_current_buf()
-	if not vim.b[buf].bigfile then
+local function apply_bigfile_options(args)
+	local buf = args.buf
+	local big = vim.b[buf].bigfile
+	local full = vim.b[buf].bigfile_full
+	local saved = bigfile_options[buf]
+	if not big and not saved then
 		return
 	end
-	-- Runtime ftplugins (lua, markdown) start treesitter themselves, so stop
-	-- it explicitly instead of only relying on the guard in lua/treesitter.lua.
-	pcall(vim.treesitter.stop, buf)
-	vim.wo.foldmethod = "manual"
-	if vim.b[buf].bigfile_full then
-		vim.bo[buf].syntax = ""
-		vim.bo[buf].undofile = false
-		vim.wo.spell = false
-		vim.wo.list = false
+	saved = saved or { windows = {} }
+	bigfile_options[buf] = saved
+	if big then
+		-- Runtime ftplugins can start Tree-sitter despite our FileType guard.
+		pcall(vim.treesitter.stop, buf)
+	end
+	local bo = vim.bo[buf]
+	if full and bo.syntax ~= "" then
+		saved.syntax = bo.syntax
+		bo.syntax = ""
+	elseif not full and saved.syntax then
+		if bo.syntax == "" and not vim.treesitter.highlighter.active[buf] then
+			bo.syntax = saved.syntax
+		end
+		saved.syntax = nil
+	end
+	for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+		local wo = vim.wo[win][0]
+		local original = saved.windows[win] or {}
+		local function override(option, value, active)
+			if active then
+				if original[option] == nil then
+					original[option] = wo[option]
+				end
+				if wo[option] ~= value then
+					wo[option] = value
+				end
+			elseif original[option] ~= nil then
+				if wo[option] == value then
+					wo[option] = original[option]
+				end
+				original[option] = nil
+			end
+		end
+		override("foldmethod", "manual", big)
+		override("spell", false, full)
+		override("list", false, full)
+		saved.windows[win] = next(original) and original or nil
+	end
+	if not big and not next(saved.windows) then
+		bigfile_options[buf] = nil
 	end
 end
 
-vim.api.nvim_create_autocmd({ "FileType", "BufWinEnter" }, {
+vim.api.nvim_create_autocmd({ "FileType", "BufReadPost", "BufWinEnter" }, {
 	group = augroup,
 	callback = apply_bigfile_options,
+})
+
+-- Splits copy local options and don't necessarily fire BufWinEnter. Copy
+-- their originals too, so the new window recovers when the file shrinks.
+local previous_win
+vim.api.nvim_create_autocmd("WinLeave", {
+	group = augroup,
+	callback = function()
+		previous_win = vim.api.nvim_get_current_win()
+	end,
+})
+vim.api.nvim_create_autocmd("WinNew", {
+	group = augroup,
+	callback = function(args)
+		local saved = bigfile_options[args.buf]
+		local original = saved and saved.windows[previous_win]
+		local win = vim.api.nvim_get_current_win()
+		if original and win ~= previous_win then
+			saved.windows[win] = vim.deepcopy(original)
+		end
+	end,
+})
+
+vim.api.nvim_create_autocmd("BufWipeout", {
+	group = augroup,
+	callback = function(args)
+		bigfile_options[args.buf] = nil
+	end,
 })
 
 -- Highlight yanked/put text (brief flash, no lingering)
@@ -66,16 +137,7 @@ vim.api.nvim_create_autocmd("BufReadPost", {
 	end,
 })
 
--- Set filetype-specific settings
-vim.api.nvim_create_autocmd("FileType", {
-	group = augroup,
-	pattern = { "python" },
-	callback = function()
-		vim.opt_local.tabstop = 4
-		vim.opt_local.shiftwidth = 4
-	end,
-})
-
+-- Lua uses literal tabs, as in this configuration. Python follows its ftplugin.
 vim.api.nvim_create_autocmd("FileType", {
 	group = augroup,
 	pattern = { "lua" },
@@ -84,15 +146,6 @@ vim.api.nvim_create_autocmd("FileType", {
 		vim.opt_local.shiftwidth = 4
 		vim.opt_local.expandtab = false
 		vim.opt_local.softtabstop = -1
-	end,
-})
-
-vim.api.nvim_create_autocmd("FileType", {
-	group = augroup,
-	pattern = { "javascript", "typescript", "json", "html", "css" },
-	callback = function()
-		vim.opt_local.tabstop = 2
-		vim.opt_local.shiftwidth = 2
 	end,
 })
 
@@ -109,16 +162,15 @@ vim.api.nvim_create_autocmd("CmdlineChanged", {
 vim.api.nvim_create_autocmd("VimResized", {
 	group = augroup,
 	callback = function()
-		vim.cmd("tabdo wincmd =")
+		for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
+			vim.api.nvim_win_call(vim.api.nvim_tabpage_get_win(tab), function()
+				vim.cmd.wincmd("=")
+			end)
+		end
 	end,
 })
 
 vim.filetype.add({
-	pattern = {
-		[".*docker%-compose.*%.ya?ml"] = "yaml.docker-compose",
-		[".*gitlab%-ci.*%.ya?ml"] = "yaml.gitlab",
-		[".*values%.ya?ml"] = "yaml.helm-values",
-	},
 	extension = {
 		gotmpl = "gotmpl",
 	},

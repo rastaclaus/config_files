@@ -20,8 +20,8 @@ local setup_opts = {
 		-- hidden files are listed, .git itself is not.
 		cmd = "rg --no-config --files --hidden --glob '!.git'",
 	},
-	-- After the first picker call vim.ui.select (LSP code actions, rename
-	-- prompts) also uses fzf. Kept in the lazy setup to avoid an eager load.
+	-- After the first picker call vim.ui.select (for example, LSP code
+	-- actions) also uses fzf. vim.ui.input keeps its native UI.
 	ui_select = {},
 }
 
@@ -38,7 +38,7 @@ local function setup_fzf()
 	end
 	local version = vim.trim(result.stdout or "")
 	local parsed = vim.version.parse(version)
-	-- Minimum enforced by the pinned fzf-lua; upstream also accepts HEAD.
+	-- Match fzf-lua's minimum supported version. It also accepts HEAD.
 	if not version:match("^HEAD") and (not parsed or vim.version.lt(parsed, "0.36.0")) then
 		error(("fzf 0.36 or newer required (got %s)"):format(version ~= "" and version or "no version"), 0)
 	end

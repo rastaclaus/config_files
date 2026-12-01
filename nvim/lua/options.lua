@@ -4,10 +4,6 @@ vim.opt.relativenumber = true                      -- Relative line numbers
 vim.opt.wrap = false                               -- Don't wrap lines
 vim.opt.scrolloff = 10                             -- Keep 10 lines above/below cursor
 vim.opt.sidescrolloff = 8                          -- Keep 8 columns left/right of cursor
--- No permanent message row: with ui2 the cmdline and messages are drawn over the
--- bottom lines only while they are in use, so the buffer gets the whole screen.
--- The mode showmode used to report is shown by statusline.lua instead.
-vim.opt.cmdheight = 0
 
 -- Indentation
 vim.opt.tabstop = 2                                -- Tab width
@@ -37,7 +33,6 @@ vim.opt.synmaxcol = 300                            -- Syntax highlighting limit
 -- Buffer words stay manual: <C-x><C-n> in LSP buffers, <C-Space>/<C-n> otherwise.
 vim.opt.completeopt = "menuone,fuzzy,noselect,popup"
 vim.opt.complete = ".^5,b^5,o"                     -- buffer words + 'omnifunc' (LSP)
-vim.opt.autocomplete = false                       -- off globally, on per LSP buffer
 vim.opt.autocompletedelay = 10                     -- ms before the menu appears
 vim.opt.wildoptions = "pum"                        -- cmdline autocompletion popup
 vim.opt.wildmode = "noselect:lastused,full"
@@ -47,7 +42,7 @@ vim.opt.writebackup = false                        -- Don't create backup before
 vim.opt.swapfile = false                           -- Don't create swap files
 vim.opt.undofile = true                            -- Persistent undo
 vim.opt.undodir = vim.fn.expand("~/.nvim/undodir") -- Undo directory
-vim.opt.updatetime = 300                           -- Faster completion
+vim.opt.updatetime = 300                           -- CursorHold interval
 vim.opt.timeoutlen = 500                           -- Key timeout duration
 vim.opt.ttimeoutlen = 0                            -- Key code timeout
 
@@ -61,7 +56,7 @@ vim.opt.clipboard:append("unnamedplus")            -- Use system clipboard
 -- Clipboard
 local function paste()
 	return {
-		vim.fn.split(vim.fn.getreg(""), "\n"),
+		vim.fn.getreg("", 1, true),
 		vim.fn.getregtype(""),
 	}
 end
@@ -81,7 +76,6 @@ if vim.env.SSH_TTY then
 end
 
 -- Folding settings
-vim.opt.foldmethod = "manual"                           -- Tree-sitter folds where a folds query is available
 vim.opt.foldlevel = 99                                  -- Start with all folds open
 
 -- Split behavior

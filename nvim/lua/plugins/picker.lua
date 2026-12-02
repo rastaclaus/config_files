@@ -1,5 +1,5 @@
 local M = {}
-local markers = { ".git", { "Cargo.toml", "go.mod", "package.json", "pyproject.toml", "Makefile" } }
+local project = require("project")
 
 local function project_cwd()
 	local cwd = vim.fn.getcwd()
@@ -9,7 +9,7 @@ local function project_cwd()
 	local name = vim.api.nvim_buf_get_name(0)
 	local start = vim.bo.buftype == "" and vim.bo.filetype ~= "directory"
 		and name ~= "" and not name:match("^%a[%w+.-]*://") and vim.fs.dirname(name) or cwd
-	return vim.fs.root(start, markers)
+	return project.root(start)
 		or (cwd ~= vim.uv.os_homedir() and cwd ~= vim.fs.dirname(cwd) and vim.fs.relpath(cwd, start) and cwd)
 		or start
 end

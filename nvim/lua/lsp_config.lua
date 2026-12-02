@@ -32,6 +32,8 @@ local servers = {
 	"tombi",
 }
 
+local project = require("project")
+
 for _, name in ipairs(servers) do
 	local config = vim.lsp.config[name]
 	local root_dir, markers = config.root_dir, config.root_markers
@@ -48,7 +50,7 @@ for _, name in ipairs(servers) do
 					end
 				end)
 			else
-				on_dir(root_dir or (markers and vim.fs.root(buf, markers)))
+				on_dir(root_dir or (markers and project.root(buf, markers)))
 			end
 		end,
 	})

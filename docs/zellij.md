@@ -21,6 +21,18 @@
 Бары можно показать на время: `Ctrl-g`, `p`, `Shift z` (ToggleBars). Обратно —
 тем же сочетанием или правым кликом «Hide all bars».
 
+## Индикатор в fish prompt
+
+Zellij экспортирует в shell каждой панели `ZELLIJ_SESSION_NAME`, поэтому
+`fish/functions/fish_prompt.fish` показывает имя сессии как `[zj:<имя>]` тем же
+приглушённым цветом, что и индикатор zmx. Отдельного хука или вызова `zellij`
+на каждый prompt нет. Если активны и zmx, и zellij, видны оба индикатора:
+`[zmx:<имя>] [zj:<имя>]`.
+
+Переименование сессии в работающем shell не обновляет env, поэтому бейдж
+покажет старое имя до запуска нового shell в этой панели. Живой запрос
+`zellij list-sessions` на каждый prompt не делаем.
+
 ## Клавиши: unlock-first и hints вместо which-key
 
 Пресет — `unlock-first` с дефолтным unlock `Ctrl-g`. В locked-режиме zellij не

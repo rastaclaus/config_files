@@ -165,6 +165,7 @@ for d in fish helix; do
 done
 
 for f in fish/config.fish fish/conf.d/theme.fish helix/config.toml \
+         fish/functions/fish_prompt.fish \
          fish/functions/fzf-git-status.fish fish/functions/fzf-git-log.fish; do
     t="$HOME/.config/$f"
     if [[ -L "$t" && "$(readlink -f "$t")" == "$REPO/$f" ]]; then
@@ -173,6 +174,24 @@ for f in fish/config.fish fish/conf.d/theme.fish helix/config.toml \
         bad "~/.config/$f is not a symlink into the repo"
     fi
 done
+
+# Промпт должен показывать имя zellij-сессии из ZELLIJ_SESSION_NAME. Рендерим
+# его без запуска zellij: функция читает только env. Цвет задаём явно, потому
+# что --no-config не загружает fish-тему и set_color с пустым аргументом не
+# создаёт элемент строки.
+if command -v fish >/dev/null 2>&1; then
+    prompt_out="$(fish --no-config -c '
+        source $argv[1]
+        set -g fish_color_autosuggestion normal
+        set -gx ZELLIJ_SESSION_NAME __verify__
+        fish_prompt
+    ' "$REPO/fish/functions/fish_prompt.fish" 2>/dev/null)"
+    if [[ "$prompt_out" == *"zj:__verify__"* ]]; then
+        ok "fish prompt renders zellij session name"
+    else
+        bad "fish prompt does not render ZELLIJ_SESSION_NAME"
+    fi
+fi
 
 # theme-switch — обёртка над theme-sync; старая локальная копия не должна
 # остаться: она писала universal background_mode и правила helix-config.

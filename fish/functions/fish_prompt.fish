@@ -65,8 +65,16 @@ function fish_prompt
                 set -a prompt_zmx (set_color $fish_color_autosuggestion)"[$ZMX_SESSION]"$normal " "
         end
 
+        # Внутри zellij показываем имя сессии. Zellij 0.46.1 экспортирует
+        # ZELLIJ_SESSION_NAME в shell каждой панели, поэтому отдельный хук или
+        # вызов zellij на каждый prompt не нужен. Цвет как у zmx.
+        set -l prompt_zellij
+        if set -q ZELLIJ_SESSION_NAME; and test -n "$ZELLIJ_SESSION_NAME"
+                set -a prompt_zellij (set_color $fish_color_autosuggestion)"[zj:$ZELLIJ_SESSION_NAME]"$normal " "
+        end
+
         # Shorten pwd if prompt is too long
         set -l pwd (prompt_pwd)
 
-        echo -n -s $prompt_zmx $prompt_host $cwd $pwd $normal $prompt_status $delim
+        echo -n -s $prompt_zmx $prompt_zellij $prompt_host $cwd $pwd $normal $prompt_status $delim
 end

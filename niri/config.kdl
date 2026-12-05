@@ -115,8 +115,8 @@ screenshot-path "~/screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 // niri does not fill this section with defaults, so the full set is spelled out.
 binds {
     // --- programs / session ---
-    Mod+Return hotkey-overlay-title="Terminal: kitty" { spawn "kitty"; }
-    Mod+Shift+Return hotkey-overlay-title="Terminal: foot" { spawn "foot"; }
+    Mod+Return hotkey-overlay-title="Terminal: foot" { spawn "foot"; }
+    Mod+Shift+Return hotkey-overlay-title="Terminal: kitty" { spawn "kitty"; }
     Mod+D hotkey-overlay-title="Launcher: rofi" { spawn "rofi" "-show" "combi"; }
     Mod+Shift+U { spawn "rofi" "-modi" "unicode" "-show" "unicode"; }
     Mod+Shift+S { spawn "rofi" "-modi" "emoji" "-show" "emoji"; }

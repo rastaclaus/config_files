@@ -10,6 +10,7 @@ Merge-каталоги (`fish`, `helix`) дают приложению реал�
   background-mode                      # "dark" или "light"
   rofi.rasi                            # @theme для rofi
   helix/runtime/themes/dotfiles.toml   # тема "dotfiles" (наследует gruvbox_*)
+  foot/theme.ini                       # initial-color-theme для новых окон foot
   ironbar/colors.css                   # @define-color палитра
   ironbar/style.css                    # обёртка: colors.css + стили из репо
   theme-hooks.log                      # вывод хуков и коды возврата

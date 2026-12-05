@@ -36,7 +36,7 @@ case "$mode" in
     *) echo "usage: $0 dark|light" >&2; exit 2 ;;
 esac
 
-mkdir -p "$STATE/helix/runtime/themes" "$STATE/ironbar"
+mkdir -p "$STATE/helix/runtime/themes" "$STATE/ironbar" "$STATE/foot"
 
 prev_mode="$(cat "$STATE/background-mode" 2>/dev/null || true)"
 printf '%s\n' "$mode" > "$STATE/background-mode"
@@ -49,6 +49,9 @@ copy() { # copy <src> <dst>
 
 copy "$REPO/theme/$mode/rofi.rasi"      "$STATE/rofi.rasi"
 copy "$REPO/theme/$mode/helix.toml"     "$STATE/helix/runtime/themes/dotfiles.toml"
+# foot: стартовая тема новых окон. Статичный foot.ini не знает текущей схемы,
+# поэтому без этого файла окно по биндингу в light-режиме стартовало бы тёмным.
+copy "$REPO/theme/$mode/foot.ini"       "$STATE/foot/theme.ini"
 
 # Ironbar: палитра + обёртка. GTK не раскрывает ~ в @import, поэтому пути
 # абсолютные; REPO вычисляется из расположения скрипта.

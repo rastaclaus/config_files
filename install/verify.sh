@@ -23,7 +23,8 @@ warn() { printf 'warn: %s\n' "$*" >&2; }
 
 # ------------------------------------------------------------ 1. state-файлы
 for f in background-mode rofi.rasi \
-         helix/runtime/themes/dotfiles.toml ironbar/colors.css ironbar/style.css; do
+         helix/runtime/themes/dotfiles.toml ironbar/colors.css ironbar/style.css \
+         foot/theme.ini; do
     if [[ -f "$STATE/$f" ]]; then ok "state/$f"; else bad "missing $STATE/$f"; fi
 done
 
@@ -32,6 +33,16 @@ case "$mode" in
     dark|light) ok "background-mode=$mode" ;;
     *)          bad "bad background-mode: '$mode'" ;;
 esac
+
+# foot берёт initial-color-theme из state-файла (статичный конфиг не знает
+# текущей схемы): значение должно совпадать с background-mode, иначе новое
+# окно по биндингу откроется в чужой теме.
+foot_theme="$(sed -n 's/^initial-color-theme=//p' "$STATE/foot/theme.ini" 2>/dev/null | tail -n 1)"
+if [[ -n "$mode" && "$foot_theme" == "$mode" ]]; then
+    ok "foot startup theme matches background-mode ($mode)"
+else
+    bad "foot startup theme '$foot_theme' != background-mode '$mode'"
+fi
 orig_mode="$mode"
 
 # Композитор и login shell: без них графика на tty1 просто не стартует.

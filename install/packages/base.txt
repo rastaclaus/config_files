@@ -32,6 +32,7 @@ pacman-contrib              # paccache/pactree: чистка кэша pacman, а
 # --- shell / prompt / navigation ---
 fish                        # интерактивный shell (основной в этом репо)
 tmux                        # мультиплексор терминала
+zellij                      # мультиплексор терминала с bare UI (конфиг zellij/)
 fzf                         # нечёткий поиск по строкам/файлам
 fd                          # быстрый аналог find
 ripgrep                     # быстрый аналог grep (rg)

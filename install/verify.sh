@@ -424,13 +424,15 @@ else
     ok "foot config parse skipped (foot not installed)"
 fi
 
-# Биндинг Shift+Mod+Return -> foot должен быть в обоих композиторах
-# (kitty остаётся на Mod+Return).
+# Оба терминала должны быть забинжены в niri. Какой из них на Mod+Return,
+# а какой на Mod+Shift+Return, может отличаться: на desktop foot сделан
+# основным (Mod+Return), на sway пока kitty.
 if [[ -f "$REPO/niri/config.kdl" ]]; then
-    if grep -qE 'Mod\+Shift\+Return.*spawn.*"foot"' "$REPO/niri/config.kdl"; then
-        ok "niri spawns foot on Mod+Shift+Return"
+    if grep -qE 'Mod\+(Shift\+)?Return.*spawn.*"foot"' "$REPO/niri/config.kdl" &&
+       grep -qE 'Mod\+(Shift\+)?Return.*spawn.*"kitty"' "$REPO/niri/config.kdl"; then
+        ok "niri binds both foot and kitty"
     else
-        bad "niri has no Mod+Shift+Return binding for foot"
+        bad "niri is missing a Mod+Return/Mod+Shift+Return binding for foot or kitty"
     fi
 fi
 if [[ -f "$REPO/sway/config" ]]; then
@@ -439,6 +441,41 @@ if [[ -f "$REPO/sway/config" ]]; then
     else
         bad "sway has no \$mod+Shift+Return binding for foot"
     fi
+fi
+
+# ------------------------------------------- 4c-quater. zellij: bare UI
+# ~/.config/zellij — симлинк на репозиторий; конфиг ставится на все хосты,
+# включая headless. Парсер zellij ловит опечатки в KDL до запуска сессии.
+if [[ -L "$HOME/.config/zellij" && "$(readlink -f "$HOME/.config/zellij")" == "$REPO/zellij" ]]; then
+    ok "~/.config/zellij -> repo"
+else
+    bad "~/.config/zellij is not a symlink to $REPO/zellij"
+fi
+
+if command -v zellij >/dev/null 2>&1; then
+    if diag="$(zellij --config "$REPO/zellij/config.kdl" setup --check 2>&1)"; then
+        ok "zellij config parse"
+    else
+        bad "zellij config parse failed: $(head -n 3 <<< "$diag" | tr '\n' ' ')"
+    fi
+else
+    ok "zellij config parse skipped (zellij not installed)"
+fi
+
+# Ключевые опции именно про bare UI: их случайное удаление ломает весь смысл
+# конфига, но не ловится парсером.
+zellij_ui_ok=1
+for opt in 'pane_frames false' \
+           'bars_hidden_on_start "all"' \
+           'mode_hints_when_bars_hidden true' \
+           'show_startup_tips false' \
+           'show_setup_screen false'; do
+    grep -qxF "$opt" "$REPO/zellij/config.kdl" || zellij_ui_ok=0
+done
+if (( zellij_ui_ok )); then
+    ok "zellij config keeps bars/frames hidden and mode hints on"
+else
+    bad "zellij/config.kdl lost one of the bare-UI options"
 fi
 
 # ------------------------------------------ 4c. хуки темы: состав и синтаксис

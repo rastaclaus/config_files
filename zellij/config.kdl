@@ -1,0 +1,176 @@
+// Zellij: bare UI with on-demand key hints.
+//
+// Проверено на 0.46.1. Задача конфига — не рисовать постоянный интерфейс:
+// панели без рамок, tab-bar/status-bar скрыты, стартовые подсказки выключены.
+// Клавиши показывает встроенный mode_hints_when_bars_hidden: после Ctrl-g
+// (unlock-first) всплывает список режимов, после p/t/... — клавиши режима.
+//
+// Тема "dotfiles" задана только индексами ANSI-палитры 0-15, а не RGB:
+// zellij печатает 38;5;N / 48;5;N, и терминал сам подставляет текущую
+// dark/light-палитру. Отдельный theme hook не нужен.
+
+// --- UI: никаких постоянных украшений ---
+pane_frames false
+simplified_ui true
+bars_hidden_on_start "all"
+hidden_bars_notification false
+mode_hints_when_bars_hidden true
+show_startup_tips false
+show_release_notes false
+show_setup_screen false
+visual_bell false
+mouse_hover_effects false
+mouse_hover_tips false
+session_indicator false
+swap_layout_notification false
+
+// --- Клавиши: пресет unlock-first, дефолтный unlock Ctrl-g ---
+// В locked-режиме все клавиши уходят в shell; Ctrl-g разблокирует zellij.
+// Дальше одиночные p/t/r/m/s/o открывают режимы, а hints показывают их клавиши.
+keybinds preset="unlock-first" {
+}
+default_mode "locked"
+
+// --- Поведение ---
+scroll_buffer_size 20000
+mouse_mode true
+copy_on_select true
+
+// --- Тема: только ANSI-индексы, без RGB ---
+theme "dotfiles"
+themes {
+    dotfiles {
+        text_unselected {
+            base 7
+            background 0
+            emphasis_0 1
+            emphasis_1 4
+            emphasis_2 2
+            emphasis_3 5
+        }
+        text_selected {
+            base 0
+            background 7
+            emphasis_0 1
+            emphasis_1 4
+            emphasis_2 2
+            emphasis_3 5
+        }
+        ribbon_selected {
+            base 0
+            background 2
+            emphasis_0 7
+            emphasis_1 7
+            emphasis_2 0
+            emphasis_3 7
+        }
+        ribbon_unselected {
+            base 7
+            background 8
+            emphasis_0 1
+            emphasis_1 4
+            emphasis_2 2
+            emphasis_3 5
+        }
+        ribbon_hover {
+            base 0
+            background 7
+            emphasis_0 1
+            emphasis_1 4
+            emphasis_2 2
+            emphasis_3 5
+        }
+        table_title {
+            base 2
+            background 0
+            emphasis_0 1
+            emphasis_1 4
+            emphasis_2 2
+            emphasis_3 5
+        }
+        table_cell_selected {
+            base 0
+            background 7
+            emphasis_0 1
+            emphasis_1 4
+            emphasis_2 2
+            emphasis_3 5
+        }
+        table_cell_unselected {
+            base 7
+            background 0
+            emphasis_0 1
+            emphasis_1 4
+            emphasis_2 2
+            emphasis_3 5
+        }
+        list_selected {
+            base 0
+            background 7
+            emphasis_0 1
+            emphasis_1 4
+            emphasis_2 2
+            emphasis_3 5
+        }
+        list_unselected {
+            base 7
+            background 0
+            emphasis_0 1
+            emphasis_1 4
+            emphasis_2 2
+            emphasis_3 5
+        }
+        frame_unselected {
+            base 8
+            background 0
+            emphasis_0 1
+            emphasis_1 4
+            emphasis_2 2
+            emphasis_3 5
+        }
+        frame_selected {
+            base 2
+            background 0
+            emphasis_0 1
+            emphasis_1 4
+            emphasis_2 2
+            emphasis_3 5
+        }
+        frame_highlight {
+            base 3
+            background 0
+            emphasis_0 6
+            emphasis_1 4
+            emphasis_2 3
+            emphasis_3 5
+        }
+        exit_code_success {
+            base 2
+            background 0
+            emphasis_0 6
+            emphasis_1 0
+            emphasis_2 5
+            emphasis_3 4
+        }
+        exit_code_error {
+            base 1
+            background 0
+            emphasis_0 3
+            emphasis_1 1
+            emphasis_2 8
+            emphasis_3 4
+        }
+        multiplayer_user_colors {
+            player_1 5
+            player_2 4
+            player_3 6
+            player_4 3
+            player_5 2
+            player_6 1
+            player_7 9
+            player_8 8
+            player_9 10
+            player_10 11
+        }
+    }
+}

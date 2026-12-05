@@ -18,7 +18,7 @@
 ## Структура
 
 ```
-fish/ helix/ nvim/ direnv/ kitty/ foot/ wezterm/ rofi/ darkman/
+fish/ helix/ nvim/ direnv/ kitty/ foot/ wezterm/ zellij/ rofi/ darkman/
 networkmanager-dmenu/ xdg-desktop-portal/ applications/ autostart/
 sway/ niri/ ironbar/ waybar/ wayland/          # Wayland-сессия (профиль gui)
 theme/dark/ theme/light/                       # палитры gruvbox
@@ -205,6 +205,13 @@ SSH-сессии — через mux-домены (`wezterm connect SSHMUX:<host>
 Авто-темы через портал, hints, SSH-клипборд и связка с tmux —
 [docs/kitty.md](docs/kitty.md).
 
+Мультиплексор — **zellij** (`~/.config/zellij` → `zellij/`): постоянные бары и
+рамки панелей выключены, в панели остаётся обычный fish prompt, а подсказки
+клавиш всплывают после `Ctrl-g` (пресет `unlock-first`, как which-key). Тема
+`dotfiles` задана ANSI-индексами 0–15 и следует палитре терминала без
+отдельного хука; подробно — [docs/zellij.md](docs/zellij.md). tmux остаётся
+доступен для старых сессий.
+
 ## shpool
 
 **shpool** (AUR, ставится на headless-хосты через `hosts/work/packages-aur.txt`)
@@ -376,6 +383,7 @@ cp vpn/local.env.example vpn/local.env   # заполнить, chmod 600
 | [docs/kitty.md](docs/kitty.md) | kitty: авто-темы, hints, SSH, tmux |
 | [docs/foot.md](docs/foot.md) | foot: тема сигналами, шрифт, scrollback 10000, пейджер в nvim |
 | [docs/wezterm.md](docs/wezterm.md) | wezterm: авто-тема без хука, вкладки, phys-биндинги, персистентный SSH-mux |
+| [docs/zellij.md](docs/zellij.md) | zellij: bare UI, Ctrl-g hints, ANSI-тема |
 | [docs/theme.md](docs/theme.md) | state-каталог, хуки, Matty, обои, per-app поведение |
 | [docs/niri.md](docs/niri.md) | шпаргалка niri: модель окон, биндинги, визуал, диагностика |
 | [docs/nvim.md](docs/nvim.md) | поиск, quickfix, Oil, Git и автодополнение в редакторе |

@@ -196,7 +196,8 @@ busctl --user call org.freedesktop.secrets /org/freedesktop/secrets \
 терминала. Второй терминал — **foot** (`Mod`+`Shift`+`Return`):
 `~/.config/foot` — симлинк на `foot/`, палитры Gruvbox в секциях
 `[colors-dark]`/`[colors-light]`, авто-тема сигналами из хука `23-foot.sh`
-(за порталом foot не следит), scrollback 10000 и пейджер истории в nvim;
+(за порталом foot не следит), scrollback 10000, прокрутка `Ctrl+Shift+J/K` и
+пейджер истории в nvim в текущем окне (`Ctrl+Shift+H`);
 подробно — [docs/foot.md](docs/foot.md). Запасной — **wezterm**: палитры —
 встроенные схемы gruvbox, авто-тема через портал без хука, персистентные
 SSH-сессии — через mux-домены (`wezterm connect SSHMUX:<host>`); подробно —
@@ -382,7 +383,7 @@ cp vpn/local.env.example vpn/local.env   # заполнить, chmod 600
 | файл | о чём |
 |---|---|
 | [docs/kitty.md](docs/kitty.md) | kitty: авто-темы, hints, SSH, tmux |
-| [docs/foot.md](docs/foot.md) | foot: тема сигналами, шрифт, scrollback 10000, пейджер в nvim |
+| [docs/foot.md](docs/foot.md) | foot: тема сигналами, шрифт, scrollback 10000, пейджер в nvim в текущем окне |
 | [docs/wezterm.md](docs/wezterm.md) | wezterm: авто-тема без хука, вкладки, phys-биндинги, персистентный SSH-mux |
 | [docs/zellij.md](docs/zellij.md) | zellij: bare UI, Ctrl-g hints, ANSI-тема |
 | [docs/theme.md](docs/theme.md) | state-каталог, хуки, Matty, обои, per-app поведение |

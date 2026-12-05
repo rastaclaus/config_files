@@ -165,6 +165,7 @@ for d in fish helix; do
 done
 
 for f in fish/config.fish fish/conf.d/theme.fish helix/config.toml \
+         fish/conf.d/foot-pager.fish \
          fish/functions/fish_prompt.fish \
          fish/functions/fzf-git-status.fish fish/functions/fzf-git-log.fish; do
     t="$HOME/.config/$f"
@@ -174,6 +175,17 @@ for f in fish/config.fish fish/conf.d/theme.fish helix/config.toml \
         bad "~/.config/$f is not a symlink into the repo"
     fi
 done
+
+# Обработчик SIGURG для пейджера foot: регистрируется только в интерактивной
+# fish. Проверяем именно source файла из репозитория, чтобы не зависеть от
+# того, успел ли установщик обновить симлинк в ~/.config/fish.
+if command -v fish >/dev/null 2>&1; then
+    if fish --no-config -i -c "source '$REPO/fish/conf.d/foot-pager.fish'; functions -q __foot_scrollback_pager" >/dev/null 2>&1; then
+        ok "fish foot pager signal handler"
+    else
+        bad "fish foot pager signal handler (SIGURG) not registered"
+    fi
+fi
 
 # Промпт должен показывать имя zellij-сессии из ZELLIJ_SESSION_NAME. Рендерим
 # его без запуска zellij: функция читает только env. Цвет задаём явно, потому
@@ -438,6 +450,13 @@ if command -v foot >/dev/null 2>&1; then
         ok "foot pager.sh and theme hook executable"
     else
         bad "foot/pager.sh or wayland/theme-hooks.d/23-foot.sh missing/not executable"
+    fi
+    if grep -q '^scrollback-up-line=Control+Shift+k$' "$REPO/foot/foot.ini" &&
+       grep -q '^scrollback-down-line=Control+Shift+j$' "$REPO/foot/foot.ini" &&
+       grep -q '^pipe-scrollback=.*Control+Shift+h' "$REPO/foot/foot.ini"; then
+        ok "foot bindings: Ctrl+Shift+J/K scroll, Ctrl+Shift+H pager"
+    else
+        bad "foot bindings are missing (Ctrl+Shift+J/K scroll or Ctrl+Shift+H pager)"
     fi
 else
     ok "foot config parse skipped (foot not installed)"

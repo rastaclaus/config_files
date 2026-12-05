@@ -48,12 +48,21 @@ host-override `hosts/ambb/config/foot/`.
 
 ## Scrollback и пейджер истории
 
-`[scrollback] lines=10000` (дефолт foot всего 1000, у kitty 2000). История
-открывается в nvim на `ctrl+shift+page_up` — та же клавиша, что в kitty:
+`[scrollback] lines=10000` (дефолт foot всего 1000, у kitty 2000). Прокрутка:
+`Shift+Page_Up`/`Shift+Page_Down` — страницами (дефолт foot), `Ctrl+Shift+k` /
+`Ctrl+Shift+j` — по строке, как `k`/`j` в vim:
 
 ```ini
 [key-bindings]
-pipe-scrollback=[sh -c "$HOME/.config/foot/pager.sh"] Control+Shift+Page_Up
+scrollback-up-line=Control+Shift+k
+scrollback-down-line=Control+Shift+j
+```
+
+История открывается в nvim на `Ctrl+Shift+h` **в текущем окне** (`Page_Up` из
+kitty оставлен вторым биндингом):
+
+```ini
+pipe-scrollback=[sh -c "exec $HOME/.config/foot/pager.sh"] Control+Shift+h Control+Shift+Page_Up
 ```
 
 Команда `pipe-*` спавнится без шелла и не раскрывает `~`, поэтому обёртка —
@@ -61,17 +70,37 @@ pipe-scrollback=[sh -c "$HOME/.config/foot/pager.sh"] Control+Shift+Page_Up
 на котором foot пишет `failed to spawn`).
 
 `pipe-scrollback` отдаёт весь скроллбак в stdin команды, но запускает её **без
-pty и без шелла**. Поэтому обёртка `foot/pager.sh` двухшаговая:
+pty и без шелла**, так что nvim не может занять окно напрямую. `foot/pager.sh`
+делает так:
 
-1. вызов из foot: слить stdin во временный файл, открыть новое окно foot,
-   которое перезапускает скрипт с `--view <file>`;
-2. `--view`: уже внутри pty — kitty-рецепт `nvim_open_term` (nvim 0.12+):
+1. находит fish, которая работает в этом окне foot (прямой потомок foot с
+   pty), и проверяет, что она foreground-группа;
+2. кладёт историю в `$XDG_RUNTIME_DIR/foot-pager/<fish_pid>.txt` и посылает
+   fish `SIGURG`. Обработчик `__foot_scrollback_pager` из
+   `fish/conf.d/foot-pager.fish` запускает этот же скрипт с `--view` уже в pty
+   текущего окна. `SIGURG` выбран потому, что по умолчанию игнорируется:
+   старые fish без обработчика не завершатся;
+3. `--view` — kitty-рецепт `nvim_open_term` (nvim 0.12+):
    `nvim ... +'call nvim_open_term(0, {})' -` читает файл через stdin, ANSI
    сохраняются, поиск `/` и навигация работают, `q` = `ZQ` выходит без
-   сохранения; временный файл удаляется после выхода.
+   сохранения; временный файл удаляется после выхода. Набранная, но не
+   отправленная строка в fish после выхода из nvim остаётся на месте.
+
+Когда текущее окно занять нельзя — работает zellij/tmux/nvim (fish не
+foreground), шелл не fish, это `foot --server` с несколькими окнами или окно
+без pty, — скрипт откатывается к прежнему поведению: открывает отдельное окно
+foot и показывает историю там. Внутри zellij/tmux скроллбэк терминала всё
+равно почти пуст: историю держит мультиплексор, у него свои пейджеры
+(`prefix e` в tmux, `s`/`e` в zellij). Если пейджер уже открыт в этом окне,
+повторное нажатие игнорируется, а не копит отложенный `SIGURG`.
 
 Отличие от kitty: `INPUT_LINE_NUMBER` foot не передаёт — nvim открывает историю
 с начала файла, а не с текущей позиции скролла.
+
+Правки `foot.ini` и `fish/conf.d/foot-pager.fish` подхватываются только новыми
+окнами/сессиями: foot не перечитывает конфиг, а fish — свой при старте. Уже
+открытое окно не убьётся от нового `SIGURG` (действие по умолчанию — ignore),
+но пейджер в нём останется старым.
 
 ## SSH и terminfo
 
@@ -90,7 +119,14 @@ ssh kitten у foot нет; обычного `ssh` достаточно (OSC 52 �
 ## Проверка
 
 - `foot --check-config` — парсер конфига (в т.ч. include-файлы);
+- `fish --no-config -i -c 'source fish/conf.d/foot-pager.fish; functions -q __foot_scrollback_pager'`
+  — обработчик `SIGURG` регистрируется (и `fish -n fish/conf.d/foot-pager.fish`
+  — синтаксис);
 - `foot --app-id foot-test sh -c 'sleep 300'`, затем
   `wayland/theme-hooks.d/23-foot.sh light|dark` — окно должно перекраситься;
   запись появится в `~/.local/state/dotfiles/theme-hooks.log`;
+- в **новом** окне foot: `Ctrl+Shift+J/K` листают историю по строке,
+  `Ctrl+Shift+H` открывает nvim поверх окна, `q` возвращает fish с прежней
+  набранной строкой. В окне, открытом до правки конфига, работает только
+  старый биндинг: foot не перечитывает `foot.ini`;
 - `install/verify.sh` проверяет симлинк, парсер и биндинги композиторов.

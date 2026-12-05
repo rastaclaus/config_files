@@ -17,5 +17,11 @@ if status is-interactive
         test -r $f; or return
         command $HOME/.config/foot/pager.sh --view $f
         command rm -f $f
+        # nvim выходит, оставив свою форму курсора (в normal mode — block).
+        # Для команды из обработчика fish не получает fish_postexec, поэтому
+        # возвращаем форму текущего vi-режима вручную (в insert — beam).
+        if functions -q fish_vi_cursor_handle
+            fish_vi_cursor_handle
+        end
     end
 end

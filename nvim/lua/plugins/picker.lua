@@ -23,6 +23,8 @@ function M.get()
 	fzf.setup({
 		defaults = { file_icons = false, git_icons = false, color_icons = false },
 		files = { cmd = "rg --no-config --files --hidden --glob '!.git'" },
+		-- Intentionally global: fzf backs every vim.ui.select prompt, including
+		-- code actions invoked by the built-in gra mapping.
 		ui_select = {},
 	})
 	return fzf
@@ -33,6 +35,9 @@ function M.setup()
 		vim.notify("fzf-lua requires fzf and rg", vim.log.levels.WARN)
 		return
 	end
+	-- Register fzf as vim.ui.select now. The setup used to be lazy, so the
+	-- built-in gra code-action prompt bypassed fzf until a picker was opened.
+	M.get()
 	for _, picker in ipairs({
 		{ "ff", "files", "Find project file", true },
 		{ "fg", "live_grep", "Live grep project", true },

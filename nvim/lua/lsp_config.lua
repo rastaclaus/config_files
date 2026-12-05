@@ -144,3 +144,14 @@ vim.keymap.set("n", "<leader>lsp", ":checkhealth vim.lsp<CR>", { desc = "LSP hea
 vim.keymap.set("n", "<leader>lsd", ":lsp stop<CR>", { desc = "LSP stop" })
 vim.keymap.set("n", "<leader>lse", ":lsp enable<CR>", { desc = "LSP enable" })
 vim.keymap.set("n", "<leader>lsr", ":lsp restart<CR>", { desc = "LSP restart" })
+
+-- Format on request only (no BufWritePre hook). In visual mode this formats the
+-- selection when the server supports range formatting. Python is formatted by
+-- Ruff only; ty is a type checker and does not advertise formatting.
+vim.keymap.set({ "n", "v" }, "<leader>lf", function()
+	vim.lsp.buf.format({
+		filter = function(client)
+			return vim.bo.filetype ~= "python" or client.name == "ruff"
+		end,
+	})
+end, { desc = "Format buffer/selection" })

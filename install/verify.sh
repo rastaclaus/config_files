@@ -384,20 +384,49 @@ else
     ok "wezterm config parse skipped (wezterm not installed)"
 fi
 
-# Биндинг Shift+Mod+Return -> wezterm должен быть в обоих композиторах
+# ------------------------------------------- 4c-ter. foot: конфиг и биндинг
+# foot читает ~/.config/foot/foot.ini (симлинк на репозиторий), палитры — из
+# include-файлов gruvbox-{dark,light}.ini; тему переключает хук 23-foot.sh
+# сигналами SIGUSR1/SIGUSR2 (за порталом foot не следит).
+if [[ "$declared_profile" == "headless" ]]; then
+    ok "foot config not needed on headless"
+elif [[ -L "$HOME/.config/foot" && "$(readlink -f "$HOME/.config/foot")" == "$REPO/foot" ]]; then
+    ok "~/.config/foot -> repo"
+else
+    bad "~/.config/foot is not a symlink to $REPO/foot"
+fi
+
+if command -v foot >/dev/null 2>&1; then
+    # --check-config проверяет и include-файлы (пути в них ~/.config/foot/...,
+    # поэтому нужен симлинк выше).
+    if diag="$(foot --check-config 2>&1)"; then
+        ok "foot --check-config"
+    else
+        bad "foot config parse failed: $(head -n 3 <<< "$diag" | tr '\n' ' ')"
+    fi
+    if [[ -x "$REPO/foot/pager.sh" && -x "$REPO/wayland/theme-hooks.d/23-foot.sh" ]]; then
+        ok "foot pager.sh and theme hook executable"
+    else
+        bad "foot/pager.sh or wayland/theme-hooks.d/23-foot.sh missing/not executable"
+    fi
+else
+    ok "foot config parse skipped (foot not installed)"
+fi
+
+# Биндинг Shift+Mod+Return -> foot должен быть в обоих композиторах
 # (kitty остаётся на Mod+Return).
 if [[ -f "$REPO/niri/config.kdl" ]]; then
-    if grep -qE 'Mod\+Shift\+Return.*spawn.*"wezterm"' "$REPO/niri/config.kdl"; then
-        ok "niri spawns wezterm on Mod+Shift+Return"
+    if grep -qE 'Mod\+Shift\+Return.*spawn.*"foot"' "$REPO/niri/config.kdl"; then
+        ok "niri spawns foot on Mod+Shift+Return"
     else
-        bad "niri has no Mod+Shift+Return binding for wezterm"
+        bad "niri has no Mod+Shift+Return binding for foot"
     fi
 fi
 if [[ -f "$REPO/sway/config" ]]; then
-    if grep -qE 'bindsym \$mod\+Shift\+Return exec wezterm' "$REPO/sway/config"; then
-        ok "sway spawns wezterm on \$mod+Shift+Return"
+    if grep -qE 'bindsym \$mod\+Shift\+Return exec foot' "$REPO/sway/config"; then
+        ok "sway spawns foot on \$mod+Shift+Return"
     else
-        bad "sway has no \$mod+Shift+Return binding for wezterm"
+        bad "sway has no \$mod+Shift+Return binding for foot"
     fi
 fi
 

@@ -34,6 +34,7 @@ darkman вызывает хук `~/.local/share/darkman/theme` с `dark|light`; 
 |---|---|
 | `10-gtk.sh` | `gsettings`: `adw-gtk3(-dark)` + `color-scheme` — сигнал для всех libadwaita-приложений |
 | `22-kitty.sh` | `SIGUSR1` запущенному kitty (перечитывает конфиг и заново применяет авто-тему) |
+| `23-foot.sh` | `SIGUSR1`/`SIGUSR2` запущенному foot — переключение `[colors-dark]`/`[colors-light]` (сам foot за порталом не следит, хук — основной механизм) |
 | `30-helix.sh` | `SIGUSR1` — helix перечитывает конфиг и тему |
 | `40-tmux.sh` | `tmux set -s theme` запущенному серверу + обновление статус-строки |
 | `50-fish.sh` | `SIGWINCH` fish, чтобы нарисованный промпт перекрасился сразу |

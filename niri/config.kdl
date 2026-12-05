@@ -116,7 +116,7 @@ screenshot-path "~/screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 binds {
     // --- programs / session ---
     Mod+Return hotkey-overlay-title="Terminal: kitty" { spawn "kitty"; }
-    Mod+Shift+Return hotkey-overlay-title="Terminal: wezterm" { spawn "wezterm"; }
+    Mod+Shift+Return hotkey-overlay-title="Terminal: foot" { spawn "foot"; }
     Mod+D hotkey-overlay-title="Launcher: rofi" { spawn "rofi" "-show" "combi"; }
     Mod+Shift+U { spawn "rofi" "-modi" "unicode" "-show" "unicode"; }
     Mod+Shift+S { spawn "rofi" "-modi" "emoji" "-show" "emoji"; }

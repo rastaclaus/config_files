@@ -18,7 +18,7 @@
 ## Структура
 
 ```
-fish/ helix/ nvim/ direnv/ kitty/ wezterm/ rofi/ darkman/
+fish/ helix/ nvim/ direnv/ kitty/ foot/ wezterm/ rofi/ darkman/
 networkmanager-dmenu/ xdg-desktop-portal/ applications/ autostart/
 sway/ niri/ ironbar/ waybar/ wayland/          # Wayland-сессия (профиль gui)
 theme/dark/ theme/light/                       # палитры gruvbox
@@ -137,7 +137,7 @@ wlroots-композиторы), в обоих `Settings=darkman` и `Inhibit=no
 
 Биндинги синхронизированы между `sway/config` и `niri/config.kdl`
 (`Mod`+h/j/k/l, workspace `Mod`+1..0, терминал, лаунчер, скриншоты, медиа);
-`Mod`+`Return` — kitty, `Mod`+`Shift`+`Return` — wezterm. Особенности sway без
+`Mod`+`Return` — kitty, `Mod`+`Shift`+`Return` — foot. Особенности sway без
 аналога в niri (splits, stacking, focus-parent, scratchpad, resize mode) остаются
 только в `sway/config`. Обёртки в `applications/`: `chromium-wayland` добавляет
 Ozone/Wayland-флаги, `chromium-proxy` — ещё `socks5://localhost:2080` и отдельный
@@ -193,8 +193,11 @@ busctl --user call org.freedesktop.secrets /org/freedesktop/secrets \
 конфиг почти дефолтный (шрифт `Noto Sans Mono` 11.25), палитры — в файлах
 авто-темы `kitty/{dark,light}-theme.auto.conf`; проверено на 0.49.2, опции
 версионно-зависимы. tmux сверху держит историю на панель и переживает окно
-терминала. Второй терминал — **wezterm** (`Mod`+`Shift`+`Return`):
-`~/.config/wezterm` — симлинк на `wezterm/` (один `wezterm.lua`), палитры —
+терминала. Второй терминал — **foot** (`Mod`+`Shift`+`Return`):
+`~/.config/foot` — симлинк на `foot/`, палитры Gruvbox в секциях
+`[colors-dark]`/`[colors-light]`, авто-тема сигналами из хука `23-foot.sh`
+(за порталом foot не следит), scrollback 10000 и пейджер истории в nvim;
+подробно — [docs/foot.md](docs/foot.md). Запасной — **wezterm**: палитры —
 встроенные схемы gruvbox, авто-тема через портал без хука, персистентные
 SSH-сессии — через mux-домены (`wezterm connect SSHMUX:<host>`); подробно —
 [docs/wezterm.md](docs/wezterm.md).
@@ -371,6 +374,7 @@ cp vpn/local.env.example vpn/local.env   # заполнить, chmod 600
 | файл | о чём |
 |---|---|
 | [docs/kitty.md](docs/kitty.md) | kitty: авто-темы, hints, SSH, tmux |
+| [docs/foot.md](docs/foot.md) | foot: тема сигналами, шрифт, scrollback 10000, пейджер в nvim |
 | [docs/wezterm.md](docs/wezterm.md) | wezterm: авто-тема без хука, вкладки, phys-биндинги, персистентный SSH-mux |
 | [docs/theme.md](docs/theme.md) | state-каталог, хуки, Matty, обои, per-app поведение |
 | [docs/niri.md](docs/niri.md) | шпаргалка niri: модель окон, биндинги, визуал, диагностика |

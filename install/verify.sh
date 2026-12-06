@@ -196,12 +196,13 @@ if command -v fish >/dev/null 2>&1; then
         source $argv[1]
         set -g fish_color_autosuggestion normal
         set -gx ZELLIJ_SESSION_NAME __verify__
+        set -gx ZELLIJ_PANE_ID 42
         fish_prompt
     ' "$REPO/fish/functions/fish_prompt.fish" 2>/dev/null)"
-    if [[ "$prompt_out" == *"zj:__verify__"* ]]; then
-        ok "fish prompt renders zellij session name"
+    if [[ "$prompt_out" == *"zj:__verify__:42"* ]]; then
+        ok "fish prompt renders zellij session name and pane id"
     else
-        bad "fish prompt does not render ZELLIJ_SESSION_NAME"
+        bad "fish prompt does not render ZELLIJ_SESSION_NAME/ZELLIJ_PANE_ID"
     fi
 fi
 

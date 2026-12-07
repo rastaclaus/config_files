@@ -19,17 +19,31 @@ local function picker_pick(name, opts)
 	return called and handled == true
 end
 
-map("<leader>fqq", function()
-	if not picker_pick("diagnostics_document") then
+local function picker_diagnostics(kind)
+	local ok, picker = pcall(require, "plugins.picker")
+	if ok and type(picker.diagnostics) == "function" then
+		local called, handled = pcall(picker.diagnostics, kind)
+		if called then
+			-- The helper already ran the native fallback when needed.
+			return handled == true
+		end
+	end
+	if kind == "workspace" then
+		vim.diagnostic.setqflist({ title = "Workspace diagnostics" })
+	else
 		vim.diagnostic.setloclist({ title = "Buffer diagnostics" })
 	end
+	return false
+end
+
+map("<leader>fqq", function()
+	picker_diagnostics("document")
 end, "Find buffer diagnostics (fzf-lua, fallback location list)")
 map("<leader>fqw", function()
-	if picker_pick("diagnostics_workspace") then
+	if picker_diagnostics("workspace") then
 		return
 	end
-	vim.diagnostic.setqflist({ title = "Workspace diagnostics" })
-	if vim.fn.getqflist({ winid = 0 }).winid ~= 0 then
+	if vim.fn.getqflist({ size = 0 }).size > 0 then
 		open_quickfix()
 	end
 end, "Find workspace diagnostics (fzf-lua, fallback quickfix)")

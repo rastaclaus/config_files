@@ -157,8 +157,9 @@ vim.api.nvim_create_autocmd("LspAttach", {
 				local handled = false
 				local ok, picker = pcall(require, "plugins.picker")
 				if ok and type(picker.diagnostics) == "function" then
-					local called, result = pcall(picker.diagnostics, "document")
-					handled = called and result
+					-- The helper runs the native loclist fallback itself.
+					local called = pcall(picker.diagnostics, "document")
+					handled = called
 				end
 				if not handled then
 					vim.diagnostic.setloclist({ title = "Buffer diagnostics" })

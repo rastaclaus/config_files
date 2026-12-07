@@ -59,10 +59,26 @@ end
 -- support the request. Check the capability first and keep the built-in
 -- vim.lsp.buf handler as the fallback.
 local lsp_pickers = {
-	references = { method = "textDocument/references", picker = "lsp_references", fallback = "references" },
-	implementations = { method = "textDocument/implementation", picker = "lsp_implementations", fallback = "implementation" },
-	typedefs = { method = "textDocument/typeDefinition", picker = "lsp_typedefs", fallback = "type_definition" },
-	document_symbols = { method = "textDocument/documentSymbol", picker = "lsp_document_symbols", fallback = "document_symbol" },
+	references = {
+		method = "textDocument/references",
+		picker = "lsp_references",
+		fallback = "references",
+	},
+	implementations = {
+		method = "textDocument/implementation",
+		picker = "lsp_implementations",
+		fallback = "implementation",
+	},
+	typedefs = {
+		method = "textDocument/typeDefinition",
+		picker = "lsp_typedefs",
+		fallback = "type_definition",
+	},
+	document_symbols = {
+		method = "textDocument/documentSymbol",
+		picker = "lsp_document_symbols",
+		fallback = "document_symbol",
+	},
 }
 
 function M.lsp(name, opts)

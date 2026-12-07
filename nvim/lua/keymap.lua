@@ -153,8 +153,18 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		vim.keymap.set(
 			"n",
 			"<leader>q",
-			vim.diagnostic.setloclist,
-			{ buf = event.buf, desc = "Show diagnostic in loclist" }
+			function()
+				local handled = false
+				local ok, picker = pcall(require, "plugins.picker")
+				if ok and type(picker.diagnostics) == "function" then
+					local called, result = pcall(picker.diagnostics, "document")
+					handled = called and result
+				end
+				if not handled then
+					vim.diagnostic.setloclist({ title = "Buffer diagnostics" })
+				end
+			end,
+			{ buf = event.buf, desc = "Show buffer diagnostics (fzf-lua)" }
 		)
 		vim.keymap.set("n", "<leader>d", function()
 			vim.diagnostic.open_float()

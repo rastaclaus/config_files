@@ -287,7 +287,8 @@ echo 'QT_QPA_PLATFORMTHEME=gtk3' | sudo tee -a /etc/environment
 
 Neovim подключает плагины через `vim.pack`: поиск через fzf-lua, каталоги
 через Oil, изменения Git через Gitsigns, а также which-key, nvim-autopairs
-и nvim-surround. Quickfix, location list и LSP остаются штатными.
+и nvim-surround. LSP-переходы и диагностика открываются через fzf-lua;
+quickfix и location list остаются для явных списковых команд.
 Дополнительные грамматики Tree-sitter ставятся из `base.txt`, настройки
 языковых серверов хранятся в `nvim/lsp/`. См. [docs/nvim.md](docs/nvim.md).
 

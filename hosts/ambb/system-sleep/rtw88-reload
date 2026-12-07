@@ -1,0 +1,19 @@
+#!/bin/sh
+# Workaround for RTL8822CE (rtw88) failing to resume from s2idle: the card is
+# left in D3hot and the driver cannot power it back on ("Unable to change power
+# state from D3hot to D0, device inaccessible" / "mac power on failed").
+# Unload the driver before sleep and load it fresh after resume.
+# Installed by install.sh from hosts/ambb/system-sleep/; see docs/suspend.md.
+
+case "${1:-}" in
+    pre)
+        /usr/bin/logger -t rtw88-sleep "unloading rtw88_8822ce before ${2:-sleep}"
+        /usr/bin/modprobe -r rtw88_8822ce 2>&1 | /usr/bin/logger -t rtw88-sleep
+        ;;
+    post)
+        /usr/bin/logger -t rtw88-sleep "loading rtw88_8822ce after ${2:-sleep}"
+        /usr/bin/modprobe rtw88_8822ce 2>&1 | /usr/bin/logger -t rtw88-sleep
+        ;;
+esac
+
+exit 0

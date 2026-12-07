@@ -169,6 +169,14 @@ read_list() { # file -> one entry per line (comments/blanks stripped)
   sed -e 's/#.*//' "$1" | tr -s '[:space:]' '\n' | grep -v '^[[:space:]]*$' || true
 }
 
+# same_file <a> <b> — true if both files exist and are byte-identical.
+# cmp/diff живут в diffutils, которого может не быть на свежей системе;
+# sha256sum — coreutils, то есть всегда.
+same_file() {
+  [[ -f "$1" && -f "$2" ]] || return 1
+  [[ "$(sha256sum < "$1")" == "$(sha256sum < "$2")" ]]
+}
+
 # Как read_list, но берёт из строки только первое слово. Нужен для списков,
 # которые человек правит руками: в keep.txt рядом с именем можно оставить
 # пояснение или размер, и оно не превратится в «пакет».

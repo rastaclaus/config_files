@@ -180,6 +180,33 @@ setup_gnome_keyring() {
   fi
 }
 
+# Host system-sleep hooks: RTL8822CE on ambb does not survive s2idle — the card
+# is left in D3hot and rtw88 cannot power it back on ("mac power on failed").
+# The hook unloads the driver before sleep and loads it after resume.
+# Files live in hosts/<host>/system-sleep/ and go to /usr/lib (systemd 262
+# reads only that directory). See docs/suspend.md.
+setup_host_sleep_hooks() {
+  local src="$HOST_DIR/system-sleep" f name dst
+  [[ -d "$src" ]] || return 0
+
+  for f in "$src"/*; do
+    [[ -f "$f" ]] || continue
+    name="$(basename "$f")"
+    dst="/usr/lib/systemd/system-sleep/$name"
+    if same_file "$f" "$dst"; then
+      info "sleep hook $name already installed"
+      continue
+    fi
+    log "installing sleep hook $name -> $dst"
+    if [[ -e "$dst" || -L "$dst" ]]; then
+      run mkdir -p "$BACKUP"
+      run sudo cp -a "$dst" "$BACKUP/system-sleep-$name"
+    fi
+    run sudo install -D -m 755 "$f" "$dst" ||
+      warn "could not install sleep hook $dst"
+  done
+}
+
 # web-docs-mcp and other MCP helpers are provisioned by their own installer.
 
 if [[ $DO_PACKAGES -eq 1 ]]; then
@@ -234,6 +261,9 @@ fi
 # Keyring is a session/PAM concern, not a package concern: run it even with
 # --no-packages, so an existing machine can be fixed without reinstalling.
 setup_gnome_keyring
+
+# Sleep hooks are a host system concern, not a package concern: same rule.
+setup_host_sleep_hooks
 
 # ----------------------------------------------------------------------- links
 cleanup_legacy_hooks() { # старые хуки darkman: только симлинки внутрь $REPO

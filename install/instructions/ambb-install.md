@@ -492,7 +492,7 @@ ls /lib/firmware/rtw88/rtw8822c_fw.bin.zst    # нужен linux-firmware-realte
 > `linux-firmware-*` по частям, для этой карты обязателен `linux-firmware-realtek`.
 
 Сразу после чистой установки Wi-Fi работает, но **медленно и с лагами**. Причин
-четыре, все воспроизводимые.
+четыре, все воспроизводимые; отдельная проблема — сбой после сна (8.8).
 
 ### 8.1. Regdomain (страна) — базы нет вообще
 
@@ -674,11 +674,41 @@ sudo dmesg | grep -iE 'rtw|wlp1s0|regulatory'
 - `ping` до шлюза — самый быстрый тест радио: 2–5 мс норма, >20 мс — power save,
   сканы или забитый эфир.
 
-### 8.8. Откат
+### 8.8. Сон и пробуждение (s2idle)
+
+Платформа уходит в **s2idle** (S3 нет: `ACPI: PM: (supports S0 S4 S5)`).
+После пробуждения RTL8822CE иногда остаётся в D3hot, и драйвер не может
+включить MAC:
+
+```
+rtw88_8822ce 0000:01:00.0: Unable to change power state from D3hot to D0, device inaccessible
+rtw88_8822ce 0000:01:00.0: mac power on failed
+```
+
+`rtw88_pci.disable_aspm=1`, `disable_msi=1` и `pcie_aspm=off` это не лечат.
+Рабочее решение — sleep-хук: `rtw88_8822ce` выгружается перед сном и
+загружается заново после пробуждения (свежий probe сам включает карту).
+Хук лежит в репозитории и ставится установщиком:
+
+```bash
+./install/install.sh --host ambb --no-packages --no-links --no-shell
+
+# вручную, без установщика:
+sudo install -D -m 755 hosts/ambb/system-sleep/rtw88-reload \
+  /usr/lib/systemd/system-sleep/rtw88-reload
+
+# после обычного suspend:
+journalctl -b -t rtw88-sleep          # unloading перед сном, loading после
+```
+
+Подробности, проверка и откат — [docs/suspend.md](../../docs/suspend.md).
+
+### 8.9. Откат
 
 ```bash
 sudo rm /etc/NetworkManager/conf.d/wifi-powersave-off.conf
 sudo rm /etc/modprobe.d/rtw88.conf
+sudo rm /usr/lib/systemd/system-sleep/rtw88-reload
 sudo sed -i 's/^WIRELESS_REGDOM=/WIRELESS_REGDOM=/' /etc/conf.d/wireless-regdom  # или вернуть "#"
 sudo nmcli connection modify <SSID> 802-11-wireless.bssid ""
 sudo mkinitcpio -P && sudo reboot

@@ -55,6 +55,7 @@ esac
 # На headless-хосте композитор не поднимается по определению.
 hn="$(detect_hostname)"
 declared_profile="$(awk -v n="$hn" '!/^#/ && $1==n {print $3; exit}' "$REPO/install/hosts.conf")"
+declared_host_dir="$(awk -v n="$hn" '!/^#/ && $1==n {print $2; exit}' "$REPO/install/hosts.conf")"
 if [[ "$declared_profile" == "headless" && "$comp" != "none" ]]; then
     bad "compositor=$comp on headless host '$hn'; expected none"
 fi
@@ -296,6 +297,26 @@ if [[ "$declared_profile" == "gui" ]]; then
             bad "missing ~/.local/share/applications/$wrapper"
         fi
     done
+fi
+
+# ------------------------------------------------- 2d. sleep-хуки хоста
+# hosts/<host>/system-sleep/ установщик копирует в /usr/lib/systemd/system-sleep.
+# На ambb это rtw88-reload: без него Wi-Fi не встаёт после s2idle
+# (см. docs/suspend.md).
+sleep_src="$REPO/hosts/${declared_host_dir:-}/system-sleep"
+if [[ -n "$declared_host_dir" && -d "$sleep_src" ]]; then
+    for f in "$sleep_src"/*; do
+        [[ -f "$f" ]] || continue
+        name="$(basename "$f")"
+        dst="/usr/lib/systemd/system-sleep/$name"
+        if [[ -x "$dst" ]] && same_file "$f" "$dst"; then
+            ok "sleep hook $name installed"
+        else
+            bad "sleep hook $dst missing or outdated (run install/install.sh)"
+        fi
+    done
+else
+    ok "no host sleep hooks"
 fi
 
 # --------------------------------------------------------- 3. legacy-хуки

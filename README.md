@@ -29,6 +29,7 @@ vpn/                                           # несекретный скел
 docs/                                          # разборы подсистем
 hosts/                                         # per-host оверрайды
   desktop/  ambb/  alen/  work/
+  <host>/system-sleep/                         # хуки systemd-sleep (docs/suspend.md)
 install/
   install.sh          # установщик пакетов и симлинков
   install_vpn.sh      # профиль OpenVPN под NetworkManager
@@ -84,6 +85,11 @@ install/
 Остальное — один симлинк. Файлы из `volatile.conf` копируются в merge-каталог,
 а не линкуются. Всё заменяемое установщик бэкапит в
 `~/.dotfiles-backup-<timestamp>/`.
+
+Отдельно от `~/.config` установщик кладёт `hosts/<host>/system-sleep/<name>` в
+`/usr/lib/systemd/system-sleep/<name>` (через `sudo`): это системные хуки сна.
+Сейчас такой есть только у `ambb` — `rtw88-reload`, без него Wi-Fi не встаёт
+после s2idle. См. [docs/suspend.md](docs/suspend.md).
 
 ## Композиторы и Wayland
 
@@ -283,7 +289,10 @@ echo 'QT_QPA_PLATFORMTHEME=gtk3' | sudo tee -a /etc/environment
 5. делает fish login shell (`--no-shell` отключает) — GUI стартует из
    `fish/config.fish`, bash-login оставит чёрный TTY; убирает легаси
    fisher-плагины и переменные `WAYLAND_COMPOSITOR`/`background_mode`;
-6. применяет текущий режим darkman (`--no-packages` всё равно делает шаги 3-6).
+6. ставит sleep-хуки хоста (`hosts/<host>/system-sleep/` →
+   `/usr/lib/systemd/system-sleep/`; для `ambb` — перезагрузка `rtw88_8822ce`
+   после s2idle, см. [docs/suspend.md](docs/suspend.md));
+7. применяет текущий режим darkman (`--no-packages` всё равно делает шаги 3-7).
 
 Neovim подключает плагины через `vim.pack`: поиск через fzf-lua, каталоги
 через Oil, изменения Git через Gitsigns, а также which-key, nvim-autopairs
@@ -391,4 +400,5 @@ cp vpn/local.env.example vpn/local.env   # заполнить, chmod 600
 | [docs/niri.md](docs/niri.md) | шпаргалка niri: модель окон, биндинги, визуал, диагностика |
 | [docs/nvim.md](docs/nvim.md) | поиск, quickfix, Oil, Git и автодополнение в редакторе |
 | [docs/mime.md](docs/mime.md) | XDG-умолчания: браузер, файловый менеджер, Neovim, zathura, imv |
+| [docs/suspend.md](docs/suspend.md) | сон/s2idle: почему Wi-Fi не встаёт и как это чинится хуком rtw88 |
 | [vpn/README.md](vpn/README.md) | скелет OpenVPN и его переменные |

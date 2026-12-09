@@ -5,9 +5,17 @@
 -- nvim-ctrl в репозитории нигде не устанавливался — ветка молча не работала.
 -- Поэтому watcher живёт внутри Neovim: следим за каталогом state (а не за
 -- файлом: так переживаем атомарную замену/rename) и обновляем background.
+--
+-- Палитра — gruvbox (contrast medium), как у kitty, foot, fish, tmux и helix.
+-- Встроенный retrobox остаётся fallback'ом: это тоже порт gruvbox, но он всегда
+-- есть в Neovim, поэтому конфиг работает без плагинов (NVIM_NO_PLUGINS,
+-- офлайн-машина, самый первый запуск до установки gruvbox.nvim).
 local M = {}
 
-local colorscheme = "retrobox"
+local preferred = "gruvbox"
+local fallback = "retrobox"
+
+local scheme = fallback
 local dir = vim.fn.expand("~/.local/state/dotfiles")
 local file = dir .. "/background-mode"
 local debounce_ms = 80
@@ -36,9 +44,11 @@ local function setup_pack_highlights()
 	})
 	vim.api.nvim_create_autocmd("ColorScheme", {
 		callback = function()
-			local light_retrobox = vim.g.colors_name == colorscheme and vim.o.background == "light"
+			-- Правки нужны только светлому retrobox: у gruvbox эти группы
+			-- читаемы в обеих палитрах без переопределений.
+			local light_fallback = scheme == fallback and vim.o.background == "light"
 			for group, color in pairs(pack_colors) do
-				vim.api.nvim_set_hl(0, remap[group], light_retrobox and { fg = color } or { link = group })
+				vim.api.nvim_set_hl(0, remap[group], light_fallback and { fg = color } or { link = group })
 			end
 		end,
 	})
@@ -46,9 +56,8 @@ end
 
 local function setup_diff_highlights()
 	vim.api.nvim_create_autocmd("ColorScheme", {
-		pattern = colorscheme,
 		callback = function()
-			if vim.o.background ~= "light" then
+			if scheme ~= fallback or vim.o.background ~= "light" then
 				return
 			end
 			-- Warm line backgrounds leave syntax colors intact. Stronger accents
@@ -72,6 +81,36 @@ local function setup_diff_highlights()
 	})
 end
 
+-- getcompletion() видит и встроенные схемы, и плагины из runtimepath.
+local function available(name)
+	for _, color in ipairs(vim.fn.getcompletion("", "color")) do
+		if color == name then
+			return true
+		end
+	end
+	return false
+end
+
+local function activate(name)
+	if name == preferred then
+		local ok, gruvbox = pcall(require, "gruvbox")
+		-- contrast пустой = medium: ровно та палитра, что в терминалах.
+		-- setup() обязан идти до colorscheme, иначе возьмутся дефолты.
+		if not ok or not pcall(gruvbox.setup, { contrast = "" }) then
+			return false
+		end
+	end
+	return pcall(vim.cmd.colorscheme, name)
+end
+
+local function reload()
+	if scheme == preferred and activate(preferred) then
+		return
+	end
+	scheme = fallback
+	pcall(activate, fallback)
+end
+
 local function read_mode()
 	local f = io.open(file, "r")
 	if not f then
@@ -87,6 +126,21 @@ function M.apply(mode)
 		return
 	end
 	vim.o.background = mode
+	-- Neovim сам перечитывает текущую схему при смене 'background', но явный
+	-- source не даёт зависеть от этого: colors/gruvbox.lua читает &background
+	-- при каждом запуске.
+	reload()
+end
+
+-- vim.pack скачивает gruvbox.nvim уже после theme.start(), поэтому на самом
+-- первом запуске плагин появляется только к этому моменту. Переключаемся без
+-- перезапуска; в следующих сессиях theme.start() увидит схему сам.
+function M.refresh()
+	if scheme == preferred or not available(preferred) then
+		return
+	end
+	scheme = preferred
+	reload()
 end
 
 function M.start()
@@ -97,8 +151,11 @@ function M.start()
 
 	setup_pack_highlights()
 	setup_diff_highlights()
+	if available(preferred) then
+		scheme = preferred
+	end
 	M.apply(read_mode())
-	vim.cmd.colorscheme(colorscheme)
+	reload()
 
 	local uv = vim.uv
 	M.timer = uv.new_timer()

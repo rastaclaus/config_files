@@ -12,3 +12,5 @@ require("lsp_config")
 require("theme").start()
 require("statusline").setup(ui2.enabled)
 require("plugins")
+-- После vim.pack: на первом запуске gruvbox мог ещё не существовать.
+require("theme").refresh()

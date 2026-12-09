@@ -294,9 +294,10 @@ echo 'QT_QPA_PLATFORMTHEME=gtk3' | sudo tee -a /etc/environment
    после s2idle, см. [docs/suspend.md](docs/suspend.md));
 7. применяет текущий режим darkman (`--no-packages` всё равно делает шаги 3-7).
 
-Neovim подключает плагины через `vim.pack`: поиск через fzf-lua, каталоги
-через Oil, изменения Git через Gitsigns, а также which-key, nvim-autopairs
-и nvim-surround. LSP-переходы и диагностика открываются через fzf-lua;
+Neovim подключает плагины через `vim.pack`: тему gruvbox, поиск через
+fzf-lua, каталоги через Oil, изменения Git через Gitsigns, а также which-key,
+nvim-autopairs и nvim-surround. Встроенный retrobox остаётся fallback'ом без
+плагинов. LSP-переходы и диагностика открываются через fzf-lua;
 quickfix и location list остаются для явных списковых команд.
 Дополнительные грамматики Tree-sitter ставятся из `base.txt`, настройки
 языковых серверов хранятся в `nvim/lsp/`. См. [docs/nvim.md](docs/nvim.md).

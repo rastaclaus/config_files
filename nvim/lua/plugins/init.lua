@@ -7,6 +7,8 @@ local gh = function(name)
 end
 
 local ok, err = pcall(vim.pack.add, {
+	-- Палитра gruvbox для Neovim; встроенный retrobox остаётся fallback'ом.
+	{ src = gh("ellisonleao/gruvbox.nvim"), version = vim.version.range("2") },
 	-- No semver tags upstream: nvim-pack-lock.json freezes the exact revision.
 	{ src = gh("ibhagwan/fzf-lua") },
 	{ src = gh("folke/which-key.nvim"), version = vim.version.range("3") },

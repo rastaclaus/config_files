@@ -31,6 +31,14 @@ local pack_colors = {
 	DiagnosticHint = "#62564c",
 }
 
+-- gruvbox красит комментарии тёплым серо-коричневым (#928374), и на глаз он
+-- уходит в коричневый. Нейтральный серый читается спокойнее и не спорит с
+-- палитрой; значения подобраны под контраст фона, курсив gruvbox сохраняет.
+local comment_colors = {
+	dark = "#a3a3a3",
+	light = "#6e6e6e",
+}
+
 local function setup_pack_highlights()
 	local remap = {}
 	for group in pairs(pack_colors) do
@@ -94,9 +102,15 @@ end
 local function activate(name)
 	if name == preferred then
 		local ok, gruvbox = pcall(require, "gruvbox")
-		-- contrast пустой = medium: ровно та палитра, что в терминалах.
+		local opts = {
+			-- contrast пустой = medium: ровно та палитра, что в терминалах.
+			contrast = "",
+			overrides = {
+				Comment = { fg = comment_colors[vim.o.background] or comment_colors.dark },
+			},
+		}
 		-- setup() обязан идти до colorscheme, иначе возьмутся дефолты.
-		if not ok or not pcall(gruvbox.setup, { contrast = "" }) then
+		if not ok or not pcall(gruvbox.setup, opts) then
 			return false
 		end
 	end

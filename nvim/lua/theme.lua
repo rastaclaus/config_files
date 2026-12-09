@@ -117,6 +117,16 @@ local function activate(name)
 				["@string.documentation"] = {
 					fg = docstring_colors[vim.o.background] or docstring_colors.dark,
 				},
+				-- ty отдаёт докстринги ещё и как semantic token: modifier
+				-- documentation побеждает treesitter по priority (125-127 против
+				-- 105), поэтому красим и группы LSP, иначе цвет останется от
+				-- @lsp.type.string -> @string.
+				["@lsp.typemod.string.documentation"] = {
+					fg = docstring_colors[vim.o.background] or docstring_colors.dark,
+				},
+				["@lsp.typemod.string.documentation.python"] = {
+					fg = docstring_colors[vim.o.background] or docstring_colors.dark,
+				},
 			},
 		}
 		-- setup() обязан идти до colorscheme, иначе возьмутся дефолты.

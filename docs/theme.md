@@ -120,6 +120,8 @@ Matty: нативный клиент Mattermost (Rust/GPUI), отдельног�
   плагинов (первый запуск, `NVIM_NO_PLUGINS`, офлайн) Neovim работает на нём.
   Комментарии в gruvbox перекрашены в нейтральный серый (`#a3a3a3` на тёмном
   фоне, `#6e6e6e` на светлом) вместо тёплого `#928374`; курсив сохранён.
+  Докстринги Python — аквамарин gruvbox (`#8ec07c` / `#427b58`) через
+  capture `@string.documentation` из локального `queries/python`.
 - **Fish.** `fish_variables` локален и не в git. Fisher-плагинов нет: `ctrl-r` —
   нативный history pager, поведение одинаково на десктопе и headless. Из fzf.fish
   остались два поиска без нативного аналога:

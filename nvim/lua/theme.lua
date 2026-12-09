@@ -39,6 +39,13 @@ local comment_colors = {
 	light = "#6e6e6e",
 }
 
+-- Докстринги — аквамарин gruvbox (в обычной палитре это @string, хаки-зелёный,
+-- как у всех строк). Отдельный capture приходит из queries/python.
+local docstring_colors = {
+	dark = "#8ec07c",
+	light = "#427b58",
+}
+
 local function setup_pack_highlights()
 	local remap = {}
 	for group in pairs(pack_colors) do
@@ -107,6 +114,9 @@ local function activate(name)
 			contrast = "",
 			overrides = {
 				Comment = { fg = comment_colors[vim.o.background] or comment_colors.dark },
+				["@string.documentation"] = {
+					fg = docstring_colors[vim.o.background] or docstring_colors.dark,
+				},
 			},
 		}
 		-- setup() обязан идти до colorscheme, иначе возьмутся дефолты.

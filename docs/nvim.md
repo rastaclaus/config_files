@@ -19,6 +19,9 @@ gruvbox.nvim (тема, светлая и тёмная), fzf-lua (поиск), w
   Подсветка использует запросы Arch и локальные `nvim/queries/`; остальные
   языки без грамматики или запросов используют обычную подсветку. Например,
   для Go, TypeScript и YAML на чистой машине Tree-sitter не включается.
+  `nvim/queries/python/highlights.scm` с `; extends` дополняет запрос Arch
+  capture'ом `@string.documentation` для докстрингов, чтобы тема красила их
+  отдельно от обычных строк.
 
 На уже настроенной машине можно установить только новые грамматики:
 `sudo pacman -S --needed tree-sitter-bash tree-sitter-javascript tree-sitter-python tree-sitter-rust`.

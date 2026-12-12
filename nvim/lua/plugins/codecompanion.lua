@@ -146,6 +146,7 @@ local function encode_pretty_json(val, indent)
 		chat_url = 11,
 		models_endpoint = 12,
 		extra_body = 13,
+		merge_system_messages = 14,
 	}
 	table.sort(keys, function(a, b)
 		local pa, pb = priority[a] or 100, priority[b] or 100
@@ -377,6 +378,39 @@ function M.fetch_models(profile_name, prof, opts)
 	return live
 end
 
+---Fold every `system` message into a single message placed first. Some
+---OpenAI-compatible servers (vLLM/llama.cpp with Qwen-style chat templates)
+---reject requests where a system message is not the very first one, while
+---CodeCompanion can append prompt-library and tool system prompts after the
+---main one. Non-text system content is left untouched.
+---@param messages table
+---@return table
+function M.merge_system_messages(messages)
+	if type(messages) ~= "table" then
+		return messages
+	end
+
+	local systems, rest = {}, {}
+	for _, msg in ipairs(messages) do
+		if type(msg) == "table" and msg.role == "system" then
+			if type(msg.content) ~= "string" then
+				return messages
+			end
+			systems[#systems + 1] = msg.content
+		else
+			rest[#rest + 1] = msg
+		end
+	end
+
+	if #systems == 0 or (#systems == 1 and type(messages[1]) == "table" and messages[1].role == "system") then
+		return messages
+	end
+
+	local merged = { { role = "system", content = table.concat(systems, "\n\n") } }
+	vim.list_extend(merged, rest)
+	return merged
+end
+
 ---Build a CodeCompanion HTTP adapter factory for one profile.
 ---@param name string
 ---@param prof table
@@ -399,6 +433,7 @@ local function make_adapter_factory(name, prof)
 		end
 
 		local base_adapter = vim.deepcopy(require("codecompanion.adapters.http.openai_compatible"))
+		local base_form_messages = base_adapter.handlers and base_adapter.handlers.form_messages
 		base_adapter.headers = {
 			["Content-Type"] = "application/json",
 		}
@@ -462,10 +497,26 @@ local function make_adapter_factory(name, prof)
 
 		local extra_body = type(current_prof.extra_body) == "table" and vim.deepcopy(current_prof.extra_body) or {}
 
+		-- CodeCompanion can emit more than one system message per request (the
+		-- main prompt plus prompt-library and tool prompts). vLLM/llama.cpp
+		-- servers using Qwen-style chat templates reject anything but a single
+		-- system message at position 0 with "System message must be at the
+		-- beginning", so fold them into one. Set "merge_system_messages": false
+		-- on a profile to keep the original message layout.
+		local handlers
+		if current_prof.merge_system_messages ~= false and base_form_messages then
+			handlers = {
+				form_messages = function(self, messages)
+					return base_form_messages(self, M.merge_system_messages(messages))
+				end,
+			}
+		end
+
 		return require("codecompanion.adapters").extend(base_adapter, {
 			name = name,
 			formatted_name = current_prof.label or name,
 			body = extra_body,
+			handlers = handlers,
 			opts = {
 				stream = current_prof.stream ~= false,
 				tools = current_prof.tools ~= false,

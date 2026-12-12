@@ -17,6 +17,7 @@ local ok, err = pcall(vim.pack.add, {
 	{ src = gh("windwp/nvim-autopairs") },
 	{ src = gh("kylechui/nvim-surround"), version = vim.version.range("4") },
 	{ src = gh("stevearc/oil.nvim") },
+	{ src = gh("refractalize/oil-git-status.nvim") },
 	{ src = gh("lewis6991/gitsigns.nvim") },
 	{ src = gh("nvim-lua/plenary.nvim") },
 	{ src = gh("olimorris/codecompanion.nvim"), version = vim.version.range("20") },

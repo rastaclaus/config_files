@@ -1066,6 +1066,9 @@ function M.setup()
 	end
 
 	codecompanion.setup({
+		opts = {
+			language = "Russian",
+		},
 		adapters = {
 			http = build_http_adapters(state),
 			acp = {

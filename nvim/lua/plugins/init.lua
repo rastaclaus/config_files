@@ -18,6 +18,8 @@ local ok, err = pcall(vim.pack.add, {
 	{ src = gh("kylechui/nvim-surround"), version = vim.version.range("4") },
 	{ src = gh("stevearc/oil.nvim") },
 	{ src = gh("lewis6991/gitsigns.nvim") },
+	{ src = gh("nvim-lua/plenary.nvim") },
+	{ src = gh("olimorris/codecompanion.nvim"), version = vim.version.range("20") },
 }, { confirm = false })
 
 if not ok then
@@ -31,3 +33,4 @@ require("plugins.autopairs").setup()
 require("plugins.surround").setup()
 require("plugins.oil")
 require("plugins.gitsigns")
+require("plugins.codecompanion").setup()

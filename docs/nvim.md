@@ -3,7 +3,8 @@
 Конфиг рассчитан на Neovim 0.13+. Встроенный менеджер `vim.pack` подключает
 gruvbox.nvim (тема, светлая и тёмная), fzf-lua (поиск), which-key (подсказки
 клавиш), nvim-autopairs (закрытие пар при вводе), nvim-surround (правка пар
-вокруг текста), Oil (каталоги) и Gitsigns (изменения Git).
+вокруг текста), Oil (каталоги), Gitsigns (изменения Git) и codecompanion.nvim
+с plenary.nvim (локальный и облачный ИИ-ассистент).
 
 - **LSP:** `nvim/lsp/` хранит настройки серверов, `vim.lsp` запускает их.
   Исполняемые файлы устанавливаются системными пакетами и `uv tool`.
@@ -14,8 +15,9 @@ gruvbox.nvim (тема, светлая и тёмная), fzf-lua (поиск), w
   Внешний инструмент можно вызвать вручную, например `:%!shfmt` для shell-скрипта,
   если `shfmt` установлен. Форматирование при сохранении не запускается.
 - **Tree-sitter:** встроенные грамматики дополняют `tree-sitter-bash`,
-  `tree-sitter-javascript`, `tree-sitter-python` и `tree-sitter-rust` из
-  `install/packages/base.txt`. Neovim загружает их из `/usr/lib/tree_sitter`.
+  `tree-sitter-javascript`, `tree-sitter-python`, `tree-sitter-rust` и
+  `tree-sitter-yaml` из `install/packages/base.txt`. Neovim загружает их из
+  `/usr/lib/tree_sitter`.
   Подсветка использует запросы Arch и локальные `nvim/queries/`; остальные
   языки без грамматики или запросов используют обычную подсветку. Например,
   для Go, TypeScript и YAML на чистой машине Tree-sitter не включается.
@@ -24,7 +26,7 @@ gruvbox.nvim (тема, светлая и тёмная), fzf-lua (поиск), w
   отдельно от обычных строк.
 
 На уже настроенной машине можно установить только новые грамматики:
-`sudo pacman -S --needed tree-sitter-bash tree-sitter-javascript tree-sitter-python tree-sitter-rust`.
+`sudo pacman -S --needed tree-sitter-bash tree-sitter-javascript tree-sitter-python tree-sitter-rust tree-sitter-yaml`.
 Старые пакеты и парсеры в `~/.local/share/nvim/site` установщик не удаляет.
 
 `<leader>` — пробел. Чтобы найти маппинг по действию, используй
@@ -142,3 +144,14 @@ fzf-lua. Если сервер не подключён, `gd` и `gD` испол�
 `<Tab>` / `<C-n>` выбирают следующий пункт, `<C-y>` принимает, `<C-e>`
 закрывает меню. `<C-x><C-n>` вручную дополняет слова из буфера.
 `<C-Space>` вручную вызывает LSP-дополнение, а без LSP дополняет слова.
+
+## ИИ-ассистент (CodeCompanion)
+
+Под префиксом `<leader>a` подключён `codecompanion.nvim` для быстрых inline-правок,
+чата и пресетов Python (`/pytest`, `/types`, `/pydantic`, `/async`, `/fix`).
+Переключение между OpenAI-совместимыми моделями и эндпоинтами (`base_url`,
+`token`, `model`) вызывается по `<leader>am` и `<leader>aE`, а пользовательские
+профили хранятся вне репозитория в
+`~/.local/share/nvim/codecompanion/profiles.json` (заполняется из шаблона
+`nvim/codecompanion.default.json` при первом редактировании). Подробное
+руководство — [docs/codecompanion.md](codecompanion.md).

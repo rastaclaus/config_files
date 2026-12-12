@@ -6,7 +6,7 @@ if vim.fn.isdirectory(query_runtime .. "/queries") == 1 then
 	vim.opt.runtimepath:prepend(query_runtime)
 end
 
-for _, lang in ipairs({ "bash", "javascript", "python", "rust" }) do
+for _, lang in ipairs({ "bash", "javascript", "python", "rust", "yaml" }) do
 	local path = "/usr/lib/tree_sitter/" .. lang .. ".so"
 	if vim.uv.fs_stat(path) then
 		pcall(ts.language.add, lang, { path = path })

@@ -84,6 +84,7 @@ tree-sitter-bash            # системная грамматика Bash дл�
 tree-sitter-javascript      # системная грамматика JavaScript и запросы
 tree-sitter-python          # системная грамматика Python и запросы
 tree-sitter-rust            # системная грамматика Rust для Neovim
+tree-sitter-yaml            # системная грамматика YAML (фронтматтер промптов codecompanion)
 
 # --- cli helpers ---
 glow                        # рендер Markdown в терминале

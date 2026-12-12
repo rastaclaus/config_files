@@ -295,12 +295,14 @@ echo 'QT_QPA_PLATFORMTHEME=gtk3' | sudo tee -a /etc/environment
 7. применяет текущий режим darkman (`--no-packages` всё равно делает шаги 3-7).
 
 Neovim подключает плагины через `vim.pack`: тему gruvbox, поиск через
-fzf-lua, каталоги через Oil, изменения Git через Gitsigns, а также which-key,
-nvim-autopairs и nvim-surround. Встроенный retrobox остаётся fallback'ом без
-плагинов. LSP-переходы и диагностика открываются через fzf-lua;
+fzf-lua, каталоги через Oil, изменения Git через Gitsigns, ИИ-ассистента
+CodeCompanion (с переключателем OpenAI-совместимых моделей в `~/.local/share`),
+а также which-key, nvim-autopairs и nvim-surround. Встроенный retrobox остаётся
+fallback'ом без плагинов. LSP-переходы и диагностика открываются через fzf-lua;
 quickfix и location list остаются для явных списковых команд.
 Дополнительные грамматики Tree-sitter ставятся из `base.txt`, настройки
-языковых серверов хранятся в `nvim/lsp/`. См. [docs/nvim.md](docs/nvim.md).
+языковых серверов хранятся в `nvim/lsp/`. См. [docs/nvim.md](docs/nvim.md) и
+[docs/codecompanion.md](docs/codecompanion.md).
 
 Профиль `headless` ставит только base + fish/редакторы: без GUI и Sway.
 Dev/DevOps-пакеты включаются на хост через `hosts/<host>/packages.txt`.
@@ -400,6 +402,7 @@ cp vpn/local.env.example vpn/local.env   # заполнить, chmod 600
 | [docs/theme.md](docs/theme.md) | state-каталог, хуки, Matty, обои, per-app поведение |
 | [docs/niri.md](docs/niri.md) | шпаргалка niri: модель окон, биндинги, визуал, диагностика |
 | [docs/nvim.md](docs/nvim.md) | поиск, quickfix, Oil, Git и автодополнение в редакторе |
+| [docs/codecompanion.md](docs/codecompanion.md) | CodeCompanion в Neovim: inline/chat пресеты и переключение OpenAI-совместимых моделей |
 | [docs/mime.md](docs/mime.md) | XDG-умолчания: браузер, файловый менеджер, Neovim, zathura, imv |
 | [docs/suspend.md](docs/suspend.md) | сон/s2idle: почему Wi-Fi не встаёт и как это чинится хуком rtw88 |
 | [vpn/README.md](vpn/README.md) | скелет OpenVPN и его переменные |

@@ -6,6 +6,7 @@
 local M = {}
 
 local groups = {
+	{ "<leader>a", group = "ai", mode = { "n", "v" } },
 	{ "<leader>b", group = "buffers" },
 	{ "<leader>f", group = "find" },
 	{ "<leader>fq", group = "lists" },

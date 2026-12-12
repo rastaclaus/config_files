@@ -189,6 +189,9 @@ vim.api.nvim_create_autocmd("FileType", {
 -- would otherwise keep wrapping on.
 local prose_filetypes = {
 	markdown = true,
+	codecompanion = true,
+	codecompanion_chat_input = true,
+	codecompanion_input = true,
 	gitcommit = true,
 	text = true,
 	mail = true,

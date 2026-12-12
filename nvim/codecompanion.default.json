@@ -1,0 +1,51 @@
+{
+  "active": {
+    "profile": "strata",
+    "model": "Qwen4-35B-A3B"
+  },
+  "profiles": {
+    "strata": {
+      "label": "Strata",
+      "base_url": "http://127.0.0.1:8080",
+      "token": "",
+      "model": "Qwen4-35B-A3B",
+      "models": [
+        "Qwen4-35B-A3B",
+        "Qwen3.8-Flash-Next"
+      ],
+      "temperature": 0.2,
+      "reasoning_effort": "low"
+    },
+    "llama_local": {
+      "label": "llama.cpp (local)",
+      "base_url": "http://127.0.0.1:8081",
+      "token": "",
+      "model": "Ornith-1.5-9B",
+      "models": [
+        "Ornith-1.5-9B",
+        "Qwen2.5-Coder-7B-Instruct"
+      ],
+      "temperature": 0.2
+    },
+    "openai": {
+      "label": "OpenAI",
+      "base_url": "https://api.openai.com",
+      "token": "OPENAI_API_KEY",
+      "model": "gpt-4.1",
+      "models": [
+        "gpt-4.1",
+        "gpt-4.1-mini"
+      ]
+    },
+    "openrouter": {
+      "label": "OpenRouter",
+      "base_url": "https://openrouter.ai/api",
+      "token": "OPENROUTER_API_KEY",
+      "model": "qwen/qwen3-coder",
+      "models": [
+        "qwen/qwen3-coder",
+        "anthropic/claude-sonnet-4"
+      ]
+    }
+  }
+}

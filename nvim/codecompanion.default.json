@@ -1,11 +1,12 @@
 {
   "active": {
-    "profile": "ntech",
+    "profile": "local",
     "model": "ornith-ai/Ornith-1.5-35B-A3B-FP8"
   },
   "profiles": {
     "local": {
       "label": "local",
+      "adapter": "openai-compatible",
       "base_url": "",
       "token": "",
       "model": "ornith-ai/Ornith-1.5-35B-A3B-FP8",
@@ -17,6 +18,7 @@
     },
     "routerai": {
       "label": "RouterAI",
+      "adapter": "openai-compatible",
       "base_url": "https://routerai.ru/api/v1",
       "token": "",
       "model": "~deepseek/deepseek-v4-flash-latest",
@@ -25,6 +27,17 @@
       ],
       "temperature": 0.2,
       "reasoning_effort": "low"
+    },
+    "deepseek": {
+      "label": "DeepSeek",
+      "adapter": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "token": "DEEPSEEK_API_KEY",
+      "model": "deepseek-v4-flash",
+      "models": [
+        "deepseek-v4-flash",
+        "deepseek-v4-pro"
+      ]
     }
   }
 }

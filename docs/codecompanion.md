@@ -3,7 +3,9 @@
 `codecompanion.nvim` (v20) подключён через встроенный `vim.pack` (вместе с
 `plenary.nvim`) и настроен как быстрый кодовый сопроцессор поверх любых
 OpenAI-совместимых эндпоинтов: локальных (`Strata`, `llama-server`, `vLLM`,
-`Ollama`) и облачных/корпоративных шлюзов.
+`Ollama`) и облачных/корпоративных шлюзов. Каждый профиль сам объявляет тип
+адаптера (`adapter`): по умолчанию `openai-compatible`, а `deepseek` включает
+нативный адаптер DeepSeek (reasoning/thinking и `reasoning_content`).
 
 Модуль конфигурации: `nvim/lua/plugins/codecompanion.lua`. Системный парсер
 `tree-sitter-yaml` ставится из `install/packages/base.txt` и подгружается в
@@ -39,7 +41,7 @@ codecompanion` работают нативно без плагина `nvim-trees
 | `:CodeCompanionModel <профиль> [модель]` | cmdline | Мгновенно переключить профиль и модель с `<Tab>`-автодополнением (например, `:CodeCompanionModel strata Qwen4-35B-A3B`). |
 | `:CodeCompanionModel status` | cmdline | Показать текущий активный профиль, модель и `base_url`. |
 | `:CodeCompanionModel refresh` | cmdline | Сбросить кэш `/v1/models` и открыть выбор модели заново. |
-| `<leader>aE` / `:CodeCompanionEndpoint` | `n` | Пошаговый мастер настройки эндпоинта (`profile`, `base_url`, `token`, `model`) либо переход к редактированию JSON. |
+| `<leader>aE` / `:CodeCompanionEndpoint` | `n` | Пошаговый мастер настройки эндпоинта (`profile`, `adapter`, `base_url`, `token`, `model`) либо переход к редактированию JSON. |
 | `<leader>ae` / `:CodeCompanionEndpoint edit` | `n` | Открыть `~/.local/share/nvim/codecompanion/profiles.json` в буфере (при первом вызове создаёт файл из шаблона). |
 | `ga` | буфер чата / окно inline | Штатный выбор адаптера и модели внутри открытого окна CodeCompanion. |
 
@@ -58,6 +60,7 @@ codecompanion` работают нативно без плагина `nvim-trees
   "profiles": {
     "strata": {
       "label": "Strata",
+      "adapter": "openai-compatible",
       "base_url": "http://127.0.0.1:8080",
       "token": "",
       "model": "Qwen4-35B-A3B",
@@ -70,6 +73,7 @@ codecompanion` работают нативно без плагина `nvim-trees
     },
     "work_gateway": {
       "label": "Work Gateway",
+      "adapter": "openai-compatible",
       "base_url": "https://llm.internal.example/v1",
       "token": "cmd:secret-tool lookup service work-llm",
       "model": "qwen3-coder-30b",
@@ -77,6 +81,17 @@ codecompanion` работают нативно без плагина `nvim-trees
       "extra_body": {
         "top_p": 0.95
       }
+    },
+    "deepseek": {
+      "label": "DeepSeek",
+      "adapter": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "token": "DEEPSEEK_API_KEY",
+      "model": "deepseek-v4-flash",
+      "models": [
+        "deepseek-v4-flash",
+        "deepseek-v4-pro"
+      ]
     }
   }
 }
@@ -84,10 +99,18 @@ codecompanion` работают нативно без плагина `nvim-trees
 
 Правила обработки полей:
 
+- **`adapter`**: тип базового адаптера CodeCompanion. `"openai-compatible"`
+  (значение по умолчанию, если поле отсутствует) покрывает локальные серверы и
+  любые OpenAI-совместимые шлюзы. `"deepseek"` включает нативный адаптер
+  DeepSeek: `base_url` по умолчанию `https://api.deepseek.com`, пути
+  `/chat/completions` и `/models` (без `/v1`), поддержка `thinking` и
+  `reasoning_effort` со значениями `high`/`max`. Для прямого доступа к DeepSeek
+  укажи `"token": "DEEPSEEK_API_KEY"` (или `cmd:`/`file:`/литерал).
 - **`base_url`**: можно указывать как `http://127.0.0.1:8080`, так и
   `http://127.0.0.1:8080/v1` (завершающий `/v1` убирается автоматически), чтобы запросы не дублировали путь `/v1/v1/chat/completions`. Если у шлюза
-  нестандартные пути, задай `chat_url` (по умолчанию `/v1/chat/completions`) и
-  `models_endpoint` (по умолчанию `/v1/models`).
+  нестандартные пути, задай `chat_url` (по умолчанию `/v1/chat/completions`, а для `adapter: deepseek`
+  — `/chat/completions`) и `models_endpoint` (по умолчанию `/v1/models`, для
+  DeepSeek — `/models`).
 - **`token`** поддерживает несколько форматов:
   - `""` (пустая строка): для локальных `Strata` / `llama-server` заголовок
     `Authorization` вообще не отправляется (и не подхватывает чужой
@@ -103,10 +126,13 @@ codecompanion` работают нативно без плагина `nvim-trees
   - `file:<путь>`: читает токен из файла (например, `file:~/.secrets/llm.key`).
   - любая другая строка трактуется как литеральный Bearer-токен (сам
     `profiles.json` создаётся с правами `0600`).
-- **`temperature`** и **`reasoning_effort`** (`"off"`, `"low"`, `"medium"`,
-  `"high"`) пробрасываются в параметры запроса. Для быстрых правок кода и
-  генерации тестов на гибридных/MoE-моделях (вроде `Qwen4-35B-A3B` в Strata)
-  держи `reasoning_effort = "low"` и `temperature = 0.2`.
+- **`temperature`** и **`reasoning_effort`** пробрасываются в параметры
+  запроса. Для OpenAI-совместимых профилей доступны `"off"`, `"low"`,
+  `"medium"`, `"high"`; для `adapter: deepseek` — `"high"` и `"max"`
+  (неподдерживаемое значение игнорируется, и DeepSeek использует `max`). Для
+  быстрых правок кода и генерации тестов на гибридных/MoE-моделях (вроде
+  `Qwen4-35B-A3B` в Strata) держи `reasoning_effort = "low"` и
+  `temperature = 0.2`.
 - **`extra_body`**: произвольный JSON-объект с дополнительными полями тела
   запроса под специфичные движки (`top_k`, `repetition_penalty`, `chat_template_kwargs` и т.п.).
 

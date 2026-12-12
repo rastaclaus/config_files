@@ -12,6 +12,39 @@ local api = vim.api
 local TEMPLATE_PATH = vim.fs.joinpath(vim.fn.stdpath("config"), "codecompanion.default.json")
 local CACHE_TTL_SECONDS = 300
 
+-- Each profile may declare "adapter": "openai-compatible" (default) or
+-- "deepseek". The adapter kind decides which CodeCompanion base adapter is
+-- extended and which default chat/models paths are used, while base_url,
+-- token, model and the rest of the profile fields stay profile-specific.
+local ADAPTER_SPECS = {
+	["openai-compatible"] = {
+		module = "openai_compatible",
+		chat_url = "/v1/chat/completions",
+		models_endpoint = "/v1/models",
+		default_base_url = "http://127.0.0.1:8080",
+		default_token = "",
+		default_model = "default",
+	},
+	deepseek = {
+		module = "deepseek",
+		chat_url = "/chat/completions",
+		models_endpoint = "/models",
+		default_base_url = "https://api.deepseek.com",
+		default_token = "DEEPSEEK_API_KEY",
+		default_model = "deepseek-v4-flash",
+	},
+}
+
+local ADAPTER_ALIASES = {
+	["openai-compatible"] = "openai-compatible",
+	openai_compatible = "openai-compatible",
+	openai = "openai-compatible",
+	compatible = "openai-compatible",
+	deepseek = "deepseek",
+}
+
+local _warned_adapters = {} ---@type table<string, boolean>
+
 local _state = nil
 local _model_cache = {} ---@type table<string, { expires: number, models: string[] }>
 local _registered_keys = {} ---@type table<string, boolean>
@@ -27,6 +60,37 @@ end
 ---@return string
 function M.template_path()
 	return TEMPLATE_PATH
+end
+
+---Resolve the adapter kind declared by a profile. Unknown or missing values
+---fall back to "openai-compatible" so existing profiles keep working.
+---@param prof? table
+---@return string
+function M.resolve_adapter_kind(prof)
+	local raw = type(prof) == "table" and prof.adapter or nil
+	if type(raw) ~= "string" or vim.trim(raw) == "" then
+		return "openai-compatible"
+	end
+	local key = vim.trim(raw):lower()
+	local kind = ADAPTER_ALIASES[key]
+	if kind then
+		return kind
+	end
+	if not _warned_adapters[key] then
+		_warned_adapters[key] = true
+		vim.notify(
+			string.format("codecompanion: unknown adapter '%s', using openai-compatible", raw),
+			vim.log.levels.WARN
+		)
+	end
+	return "openai-compatible"
+end
+
+---Defaults (base URL, token, model, endpoints) for an adapter kind.
+---@param kind? string
+---@return table
+function M.adapter_defaults(kind)
+	return ADAPTER_SPECS[kind or "openai-compatible"] or ADAPTER_SPECS["openai-compatible"]
 end
 
 ---Normalize an OpenAI-compatible base URL: trim trailing slashes and a trailing
@@ -137,16 +201,17 @@ local function encode_pretty_json(val, indent)
 		profiles = 2,
 		profile = 3,
 		label = 4,
-		base_url = 5,
-		token = 6,
-		model = 7,
-		models = 8,
-		temperature = 9,
-		reasoning_effort = 10,
-		chat_url = 11,
-		models_endpoint = 12,
-		extra_body = 13,
-		merge_system_messages = 14,
+		adapter = 5,
+		base_url = 6,
+		token = 7,
+		model = 8,
+		models = 9,
+		temperature = 10,
+		reasoning_effort = 11,
+		chat_url = 12,
+		models_endpoint = 13,
+		extra_body = 14,
+		merge_system_messages = 15,
 	}
 	table.sort(keys, function(a, b)
 		local pa, pb = priority[a] or 100, priority[b] or 100
@@ -298,8 +363,9 @@ end
 ---@return string[]
 function M.fetch_models(profile_name, prof, opts)
 	opts = opts or {}
+	local spec = ADAPTER_SPECS[M.resolve_adapter_kind(prof)]
 	local base_url = M.normalize_base_url(prof.base_url, prof.chat_url ~= nil or prof.models_endpoint ~= nil)
-	local endpoint = prof.models_endpoint or "/v1/models"
+	local endpoint = prof.models_endpoint or spec.models_endpoint
 	local cache_key = profile_name .. "|" .. base_url .. endpoint
 
 	if not opts.force then
@@ -419,29 +485,46 @@ local function make_adapter_factory(name, prof)
 	return function()
 		local state = M.get_state()
 		local current_prof = (state.profiles and state.profiles[name]) or prof
+		local kind = M.resolve_adapter_kind(current_prof)
+		local spec = ADAPTER_SPECS[kind]
 		local has_custom_paths = current_prof.chat_url ~= nil or current_prof.models_endpoint ~= nil
 		local base_url = M.normalize_base_url(current_prof.base_url, has_custom_paths)
-		local chat_url = current_prof.chat_url or "/v1/chat/completions"
-		local models_endpoint = current_prof.models_endpoint or "/v1/models"
+		local chat_url = current_prof.chat_url or spec.chat_url
+		local models_endpoint = current_prof.models_endpoint or spec.models_endpoint
 
 		local default_model = current_prof.model
 		if state.active and state.active.profile == name and state.active.model and state.active.model ~= "" then
 			default_model = state.active.model
 		end
 		if not default_model or default_model == "" then
-			default_model = "default"
+			default_model = spec.default_model
 		end
 
-		local base_adapter = vim.deepcopy(require("codecompanion.adapters.http.openai_compatible"))
-		local base_form_messages = base_adapter.handlers and base_adapter.handlers.form_messages
+		local ok_base, base_module = pcall(require, "codecompanion.adapters.http." .. spec.module)
+		if not ok_base then
+			base_module = require("codecompanion.adapters.http.openai_compatible")
+		end
+		local base_adapter = vim.deepcopy(base_module)
+		-- Only the generic OpenAI-compatible adapter exposes handlers.form_messages;
+		-- DeepSeek folds system messages inside its own request.build_messages.
+		local base_form_messages
+		if kind == "openai-compatible" and base_adapter.handlers then
+			base_form_messages = base_adapter.handlers.form_messages
+		end
+
 		base_adapter.headers = {
 			["Content-Type"] = "application/json",
 		}
-		base_adapter.env = {
-			url = base_url,
-			chat_url = chat_url,
-			models_endpoint = models_endpoint,
-		}
+		base_adapter.env = {}
+		if kind == "deepseek" then
+			-- DeepSeek has a literal URL and native paths (/chat/completions,
+			-- /models) instead of the ${url}${chat_url} template.
+			base_adapter.url = base_url .. chat_url
+		else
+			base_adapter.env.url = base_url
+			base_adapter.env.chat_url = chat_url
+			base_adapter.env.models_endpoint = models_endpoint
+		end
 		if type(current_prof.token) == "string" and vim.trim(current_prof.token) ~= "" then
 			base_adapter.env.api_key = function()
 				return M.resolve_token(current_prof.token) or ""
@@ -460,7 +543,7 @@ local function make_adapter_factory(name, prof)
 				order = 1,
 				mapping = "parameters",
 				type = "enum",
-				desc = "ID of the OpenAI-compatible model",
+				desc = kind == "deepseek" and "DeepSeek model ID" or "ID of the OpenAI-compatible model",
 				default = default_model,
 				choices = function()
 					local choices = M.fetch_models(name, current_prof, { quiet = true })
@@ -483,16 +566,28 @@ local function make_adapter_factory(name, prof)
 			}
 		end
 
-		if current_prof.reasoning_effort ~= nil and current_prof.reasoning_effort ~= "" then
-			schema.reasoning_effort = {
-				order = 3,
-				mapping = "parameters",
-				type = "enum",
-				optional = true,
-				default = current_prof.reasoning_effort,
-				choices = { "off", "low", "medium", "high" },
-				desc = "Reasoning effort for hybrid/thinking models",
-			}
+		local reasoning_effort = current_prof.reasoning_effort
+		if reasoning_effort ~= nil and reasoning_effort ~= "" then
+			local choices = { "off", "low", "medium", "high" }
+			if kind == "deepseek" then
+				-- DeepSeek V4 accepts only high/max; an unsupported value is ignored
+				-- so the adapter default (max) applies instead of failing validation.
+				choices = { "high", "max" }
+				if not vim.tbl_contains(choices, reasoning_effort) then
+					reasoning_effort = nil
+				end
+			end
+			if reasoning_effort then
+				schema.reasoning_effort = {
+					order = 3,
+					mapping = "parameters",
+					type = "enum",
+					optional = true,
+					default = reasoning_effort,
+					choices = choices,
+					desc = "Reasoning effort for hybrid/thinking models",
+				}
+			end
 		end
 
 		local extra_body = type(current_prof.extra_body) == "table" and vim.deepcopy(current_prof.extra_body) or {}
@@ -682,7 +777,14 @@ function M.select_model(opts)
 			local p = state.profiles[name]
 			local mark = name == active_prof and "* " or "  "
 			local cur_model = (name == active_prof and state.active.model) or p.model or "?"
-			return string.format("%s%-14s  %-26s  %s", mark, p.label or name, cur_model, p.base_url or "")
+			return string.format(
+				"%s%-14s  %-18s  %-24s  %s",
+				mark,
+				p.label or name,
+				M.resolve_adapter_kind(p),
+				cur_model,
+				p.base_url or ""
+			)
 		end,
 	}, function(chosen_profile)
 		if not chosen_profile then
@@ -757,12 +859,12 @@ function M.edit_profiles_file()
 	vim.cmd.edit(vim.fn.fnameescape(path))
 end
 
----Interactive wizard to create or update an OpenAI-compatible endpoint
----(profile, base_url, token, model) and activate it immediately.
+---Interactive wizard to create or update an endpoint (profile, adapter,
+---base_url, token, model) and activate it immediately.
 function M.configure_endpoint()
 	local state = M.get_state()
 	local actions = {
-		"Configure / add endpoint via prompts (base_url, token, model)",
+		"Configure / add endpoint via prompts (adapter, base_url, token, model)",
 		"Open profiles.json in editor (" .. M.user_config_path() .. ")",
 	}
 
@@ -786,56 +888,71 @@ function M.configure_endpoint()
 				return
 			end
 			local existing = state.profiles[name] or {}
-			vim.ui.input({
-				prompt = "Base URL (with or without /v1): ",
-				default = existing.base_url or "http://127.0.0.1:8080",
-			}, function(base_url)
-				if not base_url or vim.trim(base_url) == "" then
+			local current_kind = M.resolve_adapter_kind(existing)
+			vim.ui.select({ "openai-compatible", "deepseek" }, {
+				prompt = "Adapter type> ",
+				format_item = function(item)
+					return (item == current_kind and "* " or "  ") .. item
+				end,
+			}, function(adapter_choice)
+				if not adapter_choice then
 					return
 				end
+				local kind = M.resolve_adapter_kind({ adapter = adapter_choice })
+				local defaults = M.adapter_defaults(kind)
 				vim.ui.input({
-					prompt = "Token (empty, ENV_VAR, cmd:secret-tool ..., or literal): ",
-					default = existing.token or "",
-				}, function(token)
-					if token == nil then
+					prompt = "Base URL (with or without /v1): ",
+					default = existing.base_url or defaults.default_base_url,
+				}, function(base_url)
+					if not base_url or vim.trim(base_url) == "" then
 						return
 					end
-					local clean_url = M.normalize_base_url(base_url)
-					local temp_prof = vim.tbl_extend("force", existing, {
-						base_url = clean_url,
-						token = vim.trim(token),
-					})
-					local discovered = M.fetch_models(name, temp_prof, { force = true, quiet = true })
-					local default_model = existing.model or discovered[1] or "Qwen4-35B-A3B"
-
 					vim.ui.input({
-						prompt = "Default model: ",
-						default = default_model,
-					}, function(model)
-						if not model or vim.trim(model) == "" then
+						prompt = "Token (empty, ENV_VAR, cmd:secret-tool ..., or literal): ",
+						default = existing.token or defaults.default_token,
+					}, function(token)
+						if token == nil then
 							return
 						end
-						model = vim.trim(model)
-						local models = type(existing.models) == "table" and vim.deepcopy(existing.models) or {}
-						if not vim.tbl_contains(models, model) then
-							table.insert(models, 1, model)
-						end
-						for _, dm in ipairs(discovered) do
-							if not vim.tbl_contains(models, dm) then
-								models[#models + 1] = dm
-							end
-						end
-
-						M.ensure_user_config()
-						state.profiles[name] = vim.tbl_extend("force", existing, {
-							label = existing.label or name,
+						local clean_url = M.normalize_base_url(base_url, adapter_choice ~= "openai-compatible")
+						local temp_prof = vim.tbl_extend("force", existing, {
+							adapter = adapter_choice,
 							base_url = clean_url,
 							token = vim.trim(token),
-							model = model,
-							models = models,
 						})
-						_model_cache = {}
-						M.use(name, model)
+						local discovered = M.fetch_models(name, temp_prof, { force = true, quiet = true })
+						local default_model = existing.model or discovered[1] or defaults.default_model
+
+						vim.ui.input({
+							prompt = "Default model: ",
+							default = default_model,
+						}, function(model)
+							if not model or vim.trim(model) == "" then
+								return
+							end
+							model = vim.trim(model)
+							local models = type(existing.models) == "table" and vim.deepcopy(existing.models) or {}
+							if not vim.tbl_contains(models, model) then
+								table.insert(models, 1, model)
+							end
+							for _, dm in ipairs(discovered) do
+								if not vim.tbl_contains(models, dm) then
+									models[#models + 1] = dm
+								end
+							end
+
+							M.ensure_user_config()
+							state.profiles[name] = vim.tbl_extend("force", existing, {
+								label = existing.label or name,
+								adapter = adapter_choice,
+								base_url = clean_url,
+								token = vim.trim(token),
+								model = model,
+								models = models,
+							})
+							_model_cache = {}
+							M.use(name, model)
+						end)
 					end)
 				end)
 			end)
@@ -849,7 +966,13 @@ function M.status()
 	local name = state.active and state.active.profile or "?"
 	local prof = state.profiles and state.profiles[name] or {}
 	local model = (state.active and state.active.model) or prof.model or "?"
-	return string.format("%s · %s (%s)", prof.label or name, model, prof.base_url or "?")
+	return string.format(
+		"%s · %s · %s (%s)",
+		prof.label or name,
+		M.resolve_adapter_kind(prof),
+		model,
+		prof.base_url or "?"
+	)
 end
 
 ---@return table

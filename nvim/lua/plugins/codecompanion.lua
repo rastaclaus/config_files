@@ -837,7 +837,7 @@ local function build_prompt_library()
 			},
 		},
 
-		["Строгая типизация и Ruff/Mypy"] = {
+		["Строгая типизация и Ruff/ty"] = {
 			interaction = "inline",
 			description = "Добавить строгие аннотации типов Python 3.12+ без смены логики",
 			opts = {

@@ -31,8 +31,13 @@ vim.opt.synmaxcol = 300                            -- Syntax highlighting limit
 -- see lsp_config.lua. 'noselect' comes implicitly with 'autocomplete': nothing is
 -- preselected, <Tab>/<C-n> picks, <C-y> accepts, <C-e> closes.
 -- Buffer words stay manual: <C-x><C-n> in LSP buffers, <C-Space>/<C-n> otherwise.
+-- 'o' (omnifunc) is deliberately absent: lsp_config.lua adds it per buffer once
+-- a completion-capable client attaches. In Python buffers without LSP the
+-- fallback omnifunc is the legacy python3complete#Complete, which prints
+-- "function: syntax error..." for syntax it cannot parse (PEP 695 `def f[T]`),
+-- and with 'cmdheight'=0 that message lands on the statusline row.
 vim.opt.completeopt = "menuone,fuzzy,noselect,popup"
-vim.opt.complete = ".^5,b^5,o"                     -- buffer words + 'omnifunc' (LSP)
+vim.opt.complete = ".^5,b^5"                       -- buffer words only
 vim.opt.autocompletedelay = 10                     -- ms before the menu appears
 vim.opt.wildoptions = "pum"                        -- cmdline autocompletion popup
 vim.opt.wildmode = "noselect:lastused,full"

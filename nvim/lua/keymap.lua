@@ -200,3 +200,15 @@ vim.keymap.set("i", "<S-Tab>", function()
 	end
 	return "<S-Tab>"
 end, { expr = true, desc = "Previous completion item / snippet jump" })
+
+-- Command line: with 'wildoptions'=pum (see options.lua) <Left>/<Right> pick the
+-- previous/next match instead of moving the cursor (|c_<Left>|), so the cursor
+-- could not be placed inside the command being typed. Accept the current match
+-- with <C-Y> and then let the arrow do its normal job.
+local function cmdline_arrow(key)
+	return function()
+		return vim.fn.wildmenumode() == 1 and ("<C-Y>" .. key) or key
+	end
+end
+vim.keymap.set("c", "<Left>", cmdline_arrow("<Left>"), { expr = true, desc = "Move cursor left" })
+vim.keymap.set("c", "<Right>", cmdline_arrow("<Right>"), { expr = true, desc = "Move cursor right" })

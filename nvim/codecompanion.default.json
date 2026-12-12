@@ -1,51 +1,30 @@
 {
   "active": {
-    "profile": "strata",
-    "model": "Qwen4-35B-A3B"
+    "profile": "ntech",
+    "model": "ornith-ai/Ornith-1.5-35B-A3B-FP8"
   },
   "profiles": {
-    "strata": {
-      "label": "Strata",
-      "base_url": "http://127.0.0.1:8080",
+    "local": {
+      "label": "local",
+      "base_url": "",
       "token": "",
-      "model": "Qwen4-35B-A3B",
+      "model": "ornith-ai/Ornith-1.5-35B-A3B-FP8",
       "models": [
-        "Qwen4-35B-A3B",
-        "Qwen3.8-Flash-Next"
+        "ornith-ai/Ornith-1.5-35B-A3B-FP8"
       ],
       "temperature": 0.2,
       "reasoning_effort": "low"
     },
-    "llama_local": {
-      "label": "llama.cpp (local)",
-      "base_url": "http://127.0.0.1:8081",
+    "routerai": {
+      "label": "RouterAI",
+      "base_url": "https://routerai.ru/api/v1",
       "token": "",
-      "model": "Ornith-1.5-9B",
+      "model": "~deepseek/deepseek-v4-flash-latest",
       "models": [
-        "Ornith-1.5-9B",
-        "Qwen2.5-Coder-7B-Instruct"
+        "~deepseek/deepseek-v4-flash-latest"
       ],
-      "temperature": 0.2
-    },
-    "openai": {
-      "label": "OpenAI",
-      "base_url": "https://api.openai.com",
-      "token": "OPENAI_API_KEY",
-      "model": "gpt-4.1",
-      "models": [
-        "gpt-4.1",
-        "gpt-4.1-mini"
-      ]
-    },
-    "openrouter": {
-      "label": "OpenRouter",
-      "base_url": "https://openrouter.ai/api",
-      "token": "OPENROUTER_API_KEY",
-      "model": "qwen/qwen3-coder",
-      "models": [
-        "qwen/qwen3-coder",
-        "anthropic/claude-sonnet-4"
-      ]
+      "temperature": 0.2,
+      "reasoning_effort": "low"
     }
   }
 }

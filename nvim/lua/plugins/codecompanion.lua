@@ -1059,6 +1059,28 @@ local function build_prompt_library()
 				},
 			},
 		},
+		["msgspec.Struct схема из структуры"] = {
+			interaction = "inline",
+			description = "Преобразовать JSON / dict / SQL DDL в модели msgspec.Struct",
+			opts = {
+				alias = "msgspec",
+				modes = { "v" },
+				auto_submit = true,
+			},
+			prompts = {
+				{
+					role = "system",
+					content = "Преобразуй входной JSON, словарь Python или SQL-схему в идиоматичные вложенные модели msgspec  (Struct, annotations, Field, строгие типы Python 3.12+). Не добавляй лишних пояснений.",
+				},
+				{
+					role = "user",
+					content = function(context)
+						return "Сгенерируй модели msgspec.Struct по этому фрагменту:\n\n"
+							.. selected_code(context)
+					end,
+				},
+			},
+		},
 
 		["Перевод I/O кода на asyncio"] = {
 			interaction = "inline",

@@ -9,9 +9,10 @@
       "adapter": "openai-compatible",
       "base_url": "",
       "token": "",
-      "model": "ornith-ai/Ornith-1.5-35B-A3B-FP8",
+      "model": "Qwen/Qwen4-35B-A3B-FP8",
       "models": [
-        "ornith-ai/Ornith-1.5-35B-A3B-FP8"
+        "ornith-ai/Ornith-1.5-35B-A3B-FP8",
+        "Qwen/Qwen4-35B-A3B-FP8"
       ],
       "temperature": 0.2,
       "reasoning_effort": "low"

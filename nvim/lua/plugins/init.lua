@@ -19,6 +19,9 @@ local ok, err = pcall(vim.pack.add, {
 	{ src = gh("stevearc/oil.nvim") },
 	{ src = gh("refractalize/oil-git-status.nvim") },
 	{ src = gh("lewis6991/gitsigns.nvim") },
+	-- Diff и Git-ревью (выбор базы, commit panel, конфликты, log/branches);
+	-- знаки на полях, blame и статуслайн остаются за gitsigns.
+	{ src = gh("CoreyKaylor/diffbandit.nvim"), version = vim.version.range("0") },
 	{ src = gh("nvim-lua/plenary.nvim") },
 	{ src = gh("olimorris/codecompanion.nvim"), version = vim.version.range("20") },
 }, { confirm = false })
@@ -34,4 +37,5 @@ require("plugins.autopairs").setup()
 require("plugins.surround").setup()
 require("plugins.oil")
 require("plugins.gitsigns")
+require("plugins.diffbandit")
 require("plugins.codecompanion").setup()

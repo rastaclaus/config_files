@@ -1,3 +1,10 @@
+-- oil-git-status ещё вызывает vim.uri_to_fname, помеченный deprecated
+-- (удалят в Nvim 0.15). Подменяем на vim.uri.to_fname, пока upstream не
+-- обновился: сигнатура и поведение совпадают.
+if vim.uri and vim.uri.to_fname then
+	vim.uri_to_fname = vim.uri.to_fname
+end
+
 local oil = require("oil")
 local detail = false
 

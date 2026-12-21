@@ -147,7 +147,9 @@ wlroots-композиторы), в обоих `Settings=darkman` и `Inhibit=no
 аналога в niri (splits, stacking, focus-parent, scratchpad, resize mode) остаются
 только в `sway/config`. Обёртки в `applications/`: `chromium-wayland` добавляет
 Ozone/Wayland-флаги, `chromium-proxy` — ещё `socks5://localhost:2080` и отдельный
-профиль.
+профиль. `applications/chromium-flags.conf` линкуется в `~/.config/chromium-flags.conf`
+и включает Vulkan/WebGPU (`--enable-features=Vulkan --use-angle=vulkan`); файл
+читает лончер Arch `/usr/bin/chromium`, поэтому флаги действуют для любого запуска.
 
 ## Приложения по умолчанию
 
